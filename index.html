@@ -14,7 +14,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:14px 'Be Vietnam Pro',system-ui,sans-serif}
 #wrap{display:flex;flex-direction:column;gap:8px;padding:0 12px;max-width:100vw;min-height:100dvh;overflow-x:hidden}
 main{width:100%;min-width:0;padding:10px 0}
-#c{width:min(100%,calc(72vh * 1.6),calc((100dvh - 560px) * 1.6));aspect-ratio:8/5;height:auto;margin:auto}
+#dash{position:relative;width:min(100%,calc(72vh * 1.6),calc((100dvh - 560px) * 1.6));aspect-ratio:8/5;height:auto;margin:auto}
+#c{width:100%;height:100%;display:block}
 #envp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px 0;min-width:0}
 #envp h2{font-size:15px;margin:6px 0}
 #envp button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:40px;padding:5px 3px;font-size:clamp(9px,2.5vw,12px);line-height:1.15}
@@ -33,7 +34,7 @@ aside h2{font-size:15px;margin:16px 0 6px}
 aside dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
 aside dt{font-weight:800}
 aside dd{margin:0}
-@media(min-width:820px){#wrap{flex-direction:row;align-items:flex-start;min-height:100dvh}aside{order:-1;width:240px;flex:none}#envp{display:flex;flex-direction:column;width:110px;flex:none;gap:8px;padding:10px 0}#envp button{min-height:46px;padding:8px 5px;font-size:12px}main{flex:1}#c{width:min(100%,calc(72vh * 1.6),calc((100dvh - 370px) * 1.6))}}
+@media(min-width:820px){#wrap{flex-direction:row;align-items:flex-start;min-height:100dvh}aside{order:-1;width:240px;flex:none}#envp{display:flex;flex-direction:column;width:110px;flex:none;gap:8px;padding:10px 0}#envp button{min-height:46px;padding:8px 5px;font-size:12px}main{flex:1}#dash{width:min(100%,calc(72vh * 1.6),calc((100dvh - 370px) * 1.6))}}
 h1{font-size:20px;margin:0 0 8px;font-weight:800}
 canvas{width:100%;display:block;border-radius:14px;touch-action:none}
 #msg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -58,19 +59,24 @@ button.on{background:var(--ink);color:var(--bg)}
 #start.live i{background:#4dffa8;box-shadow:0 0 10px #4dffa8}
 #start:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 2px #56636b,0 2px 5px #0007,inset 0 4px 10px #000}
 @media(max-width:380px){#wrap{padding-inline:6px}#steer-controls{grid-template-columns:minmax(0,1fr) 48px 82px minmax(0,1fr);gap:4px}#danger{width:48px;height:48px;font-size:22px}#danger small{font-size:7px}#start{width:82px;height:82px;font-size:7px;border-width:4px}#start b{font-size:13px}#steer-controls [data-k]{height:52px;font-size:10px}.row{gap:5px}#gears{width:min(170px,45vw)}}
-@media(max-width:700px){#wrap{display:flex;flex-direction:column;gap:3px;padding:0 6px 6px;height:100dvh;min-height:0;overflow:hidden}#scoreboard{order:-2;margin:12px auto 2px;padding:5px 10px;flex:none}#scoreboard strong{font-size:16px}#envp{order:-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px 0;flex:none}main{display:contents}#c{order:0;width:min(100%,calc(50dvh * 1.6));flex:none}#steer-controls{position:static;order:1;z-index:auto;width:100%;margin:2px 0;padding:0;border-radius:0;background:none;box-shadow:none}.row{order:2;margin-top:0;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:6px}#msg{order:3}#envp h2{grid-column:1/-1;margin:1px 0;font-size:12px}#envp button{min-width:0;min-height:40px;padding:4px 3px;font-size:clamp(9px,2.7vw,11px);line-height:1.15}#envp span{font-size:22px}#hb{display:none}#hbbtn{display:block;grid-column:span 1;width:100%;min-height:40px;align-self:stretch;justify-self:stretch;padding:4px 3px;font-size:clamp(9px,2.7vw,11px);line-height:1.15}#well{grid-column:1;grid-row:1;width:100%;min-width:0}#gears{grid-column:2;grid-row:1;width:100%;max-width:150px}#asel{grid-column:1;grid-row:2;flex-direction:row!important;width:100%!important;align-self:start}#asel button{flex:1;min-width:0}.ped{min-width:0;font-size:clamp(9px,2.7vw,12px)}.ped u{width:9px}.ped i{width:min(60px,15vw)}.ped[data-k=brake] i{width:min(76px,18vw)}.ped[data-k=gas] i{width:min(36px,10vw)}aside{display:none}}
+@media(max-width:700px){#wrap{display:flex;flex-direction:column;gap:3px;padding:0 6px 6px;height:100dvh;min-height:0;overflow:hidden}#scoreboard{order:-2;margin:12px auto 2px;padding:5px 10px;flex:none}#scoreboard strong{font-size:16px}#envp{order:-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:3px 0;flex:none}main{display:contents}#c{order:0;width:min(100%,calc(50dvh * 1.6));flex:none}#steer-controls{position:static;order:1;z-index:auto;width:100%;margin:2px 0;padding:0;border-radius:0;background:none;box-shadow:none}.row{order:2;margin-top:0;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:6px}#msg{order:3}#envp h2{grid-column:1/-1;margin:1px 0;font-size:12px}#envp button{min-width:0;width:100%;height:38px;min-height:38px;padding:3px;font-size:0;line-height:1}#envp button:before{font-size:21px;line-height:1}#envp button svg{width:25px;height:25px}#envp span{font-size:23px}#envp #mode:before{content:'⚙️'}#envp #flash:before{content:'🔦'}#envp #sound:before{content:'🔊'}#envp #reset:before{content:'↻'}#envp #exam:before{content:'🚘'}#envp #chk:before{content:'✅'}#envp #belt:before{content:'🛡️'}#envp #sl:before{content:'◀'}#envp #sr:before{content:'▶'}#envp #hbbtn:before{content:'🅿️'}#hb{display:none}#hbbtn{display:block;grid-column:span 1;width:100%;height:38px;min-height:38px;align-self:stretch;justify-self:stretch;padding:3px;font-size:0}#well{grid-column:1;grid-row:1;width:100%;min-width:0}#gears,#asel{grid-column:2;grid-row:1;width:100%;max-width:150px}#asel{align-self:stretch}.ped{min-width:0;font-size:clamp(9px,2.7vw,12px)}.ped u{width:9px}.ped i{width:min(60px,15vw)}.ped[data-k=brake] i{width:min(76px,18vw)}.ped[data-k=gas] i{width:min(36px,10vw)}aside{display:none}}
 @media(max-width:380px){#wrap{padding-inline:6px}#steer-controls{grid-template-columns:minmax(0,1fr) 48px 82px minmax(0,1fr);gap:4px}#danger{width:48px;height:48px;font-size:22px}#danger small{font-size:7px}#start{width:82px;height:82px;font-size:7px;border-width:4px}#start b{font-size:13px}#steer-controls [data-k]{height:52px;font-size:10px}.row{gap:5px}.ped{font-size:9px}.ped[data-k=brake] i{width:min(64px,18vw)}}
 ol{padding-left:20px;line-height:1.7}
 li.done{color:var(--ok);text-decoration:line-through}
 li.now{font-weight:800}
+#signal-controls{position:absolute;z-index:3;left:5%;bottom:2%;width:90%;display:grid;grid-template-columns:1fr 1fr;gap:0;pointer-events:none}
+@media(min-width:701px){#signal-controls button{width:46px;height:46px;min-height:46px;justify-self:center;border-radius:50%;background:#10191fdd;border:2px solid #d5e0e5;color:#fff;box-shadow:0 2px 7px #0009;font-size:0;pointer-events:auto}#signal-controls button:before{font-size:26px;line-height:1}#signal-controls #sl:before{content:'◀'}#signal-controls #sr:before{content:'▶'}}
+@media(min-width:701px){#envp button{font-size:0;line-height:1}#envp button:before{font-size:24px;line-height:1}#envp button svg{width:28px;height:28px}#envp span{font-size:26px}#envp #mode:before{content:'⚙️'}#envp #flash:before{content:'🔦'}#envp #sound:before{content:'🔊'}#envp #reset:before{content:'↻'}#envp #exam:before{content:'🚘'}#envp #chk:before{content:'✅'}#envp #belt:before{content:'🛡️'}#envp #sl:before{content:'◀'}#envp #sr:before{content:'▶'}}
+@media(max-width:700px){#steer-controls{grid-template-columns:minmax(0,1fr) 48px 82px minmax(0,1fr);grid-template-areas:'signals signals signals signals' 'left hazard start right';gap:4px}#signal-controls{grid-area:signals;display:grid;grid-template-columns:1fr 1fr;gap:4px}#signal-controls button{width:100%;height:38px;min-height:38px;padding:3px;font-size:0}#signal-controls button:before{font-size:21px;line-height:1}#signal-controls #sl:before{content:'◀'}#signal-controls #sr:before{content:'▶'}#steer-controls>[data-k=left]{grid-area:left}#steer-controls>#danger{grid-area:hazard}#steer-controls>#start{grid-area:start}#steer-controls>[data-k=right]{grid-area:right}}
+@media(max-width:700px){#wrap{padding-bottom:6px}#steer-controls{position:static;z-index:auto;width:100%;margin:0;padding:0;border-radius:0;background:none;box-shadow:none;grid-template-columns:minmax(0,1fr) clamp(44px,14vw,56px) clamp(76px,22vw,92px) minmax(0,1fr);grid-template-areas:'left hazard start right';gap:clamp(3px,1vw,6px);align-items:center}#steer-controls>[data-k]{height:clamp(48px,14vw,56px);padding:4px 2px;font-size:clamp(9px,2.7vw,12px)}#steer-controls>#danger{width:clamp(44px,14vw,56px);height:clamp(44px,14vw,56px);font-size:22px}#steer-controls>#start{width:clamp(76px,22vw,92px);height:clamp(76px,22vw,92px);font-size:8px}#steer-controls>#start b{font-size:clamp(12px,3.6vw,15px)}#dash{order:0;width:min(100%,calc(50dvh * 1.6));flex:none}#signal-controls{position:absolute;z-index:3;left:5%;bottom:2%;width:90%;display:grid;grid-template-columns:1fr 1fr;gap:0;pointer-events:none}#signal-controls button{width:34px;height:34px;min-height:34px;justify-self:center;border-radius:50%;background:#10191fdd;border:2px solid #d5e0e5;color:#fff;box-shadow:0 2px 7px #0009;pointer-events:auto}#signal-controls button:active,#signal-controls button.on{background:#17845b;color:#fff}.row{margin-top:0}}
 </style>
 </head>
 <body>
 <div id="wrap">
 <main>
-<canvas id="c" width="800" height="500"></canvas>
+<div id="dash"><canvas id="c" width="800" height="500"></canvas></div>
 <div id="scoreboard" aria-live="polite"><span>Điểm thi:</span><strong id="score">—</strong><span id="score-status">Chưa bắt đầu</span></div>
-<div id="steer-controls"><button data-k="left">◀ Lái trái (A)</button><button id="danger" aria-label="Bật hoặc tắt đèn cảnh báo nguy hiểm"><span>⚠</span><small>HAZARD</small></button><button id="start" aria-label="Đề hoặc tắt máy, phím R"><i></i>ENGINE<b>START<br>STOP</b><small>phím R</small></button><button data-k="right">Lái phải (D) ▶</button></div>
+<div id="steer-controls"><div id="signal-controls"></div><button data-k="left">◀ Lái trái (A)</button><button id="danger" aria-label="Bật hoặc tắt đèn cảnh báo nguy hiểm"><span>⚠</span><small>HAZARD</small></button><button id="start" aria-label="Đề hoặc tắt máy, phím R"><i></i>ENGINE<b>START<br>STOP</b><small>phím R</small></button><button data-k="right">Lái phải (D) ▶</button></div>
 <div id="msg" aria-live="polite"></div>
 <div class="row">
  <div id="well">
@@ -78,7 +84,7 @@ li.now{font-weight:800}
  <button class="ped" data-k="brake"><u></u><i></i><span>Phanh (W)</span></button>
  <button class="ped" data-k="gas"><u></u><i></i><span>Ga (E)</span></button>
  </div>
- <div id="asel" style="display:none;flex-direction:column;gap:5px;width:80px"><button data-a="P">P</button><button data-a="R">R</button><button data-a="N">N</button><button data-a="D">D</button></div>
+ <svg id="asel" viewBox="0 0 120 160" role="img" aria-label="Cần số tự động, kéo núm để chọn P, R, N hoặc D" style="display:none;width:100%;height:auto;aspect-ratio:3/4;background:var(--panel);border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none"><path d="M72 20V140" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/><g fill="var(--ink)" font-size="13" font-weight="800" text-anchor="middle"><text x="30" y="25">P</text><text x="30" y="65">R</text><text x="30" y="105">N</text><text x="30" y="145">D</text></g><g id="aknob"><circle r="14" fill="#182229" stroke="#9fb2bd" stroke-width="3"/><text id="akt" y="5" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">P</text></g></svg>
  <svg id="gears" viewBox="0 0 170 160" role="img" aria-label="Cần số, kéo núm theo rãnh chữ H">
   <path d="M30 30V130M85 30V130M140 30V130M30 80H140" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/>
   <g fill="var(--ink)" font-size="14" font-weight="800" text-anchor="middle"><text x="30" y="16">1</text><text x="85" y="16">3</text><text x="140" y="16">5</text><text x="30" y="154">2</text><text x="85" y="154">4</text><text x="140" y="154">R</text></g>
@@ -108,15 +114,15 @@ li.now{font-weight:800}
 const $=id=>document.getElementById(id),g=$('c').getContext('2d');
 const RATIO={R:-3.21,N:0,1:3.55,2:1.91,3:1.31,4:1.03,5:.85};
 const TASKS=['Đề máy (về N hoặc đạp côn)','Xuất phát số 1, đạt 10 km/h','Lên số 3 và đạt 40 km/h','Dừng hẳn, máy vẫn nổ','Cài số R và lùi 10 mét'];
-let S,keys={},held={},actx,osc,vol,AUTO=false;
-function reset(){S={on:false,rpm:0,v:0,gear:AUTO?'P':'N',auto:AUTO,ag:1,ar:900,c:0,b:0,t:0,steer:0,x:0,dist:0,hand:true,pull:1,task:0,rev:0,stalls:0,low:0,errs:0,warn:'',light:0,wm:0,wp:0,wa:3.2,night:false,rain:false,hits:0,obs:[],belt:false,sig:0,hazard:false,flash:false};$('danger').classList.remove('on');$('flash').classList.remove('on');say('Bấm "Đề máy" để bắt đầu.');list();hbUI();gearUI();env()}
+let S,keys={},held={},actx,osc,vol,sigCtx,sigTimer,AUTO=false;
+function reset(){S={on:false,rpm:0,v:0,gear:AUTO?'P':'N',auto:AUTO,ag:1,ar:900,c:0,b:0,t:0,steer:0,x:0,dist:0,hand:true,pull:1,task:0,rev:0,stalls:0,low:0,errs:0,warn:'',light:0,wm:0,wp:0,wa:3.2,night:false,rain:false,hits:0,obs:[],belt:false,sig:0,hazard:false,flash:false};syncSignalSound();$('danger').classList.remove('on');$('flash').classList.remove('on');say('Bấm "Đề máy" để bắt đầu.');list();hbUI();gearUI();env()}
 function say(m,bad){S.msg=m;S.bad=bad;$('msg').textContent=m}
 function scoreUI(){const e=S.ex;$('score').textContent=e?Math.max(0,e.score)+'/100':'—';$('score-status').textContent=!e?'Chưa bắt đầu':e.done?(e.score>=80?'ĐẠT':'CHƯA ĐẠT'):`Bài ${Math.min(e.i+1,12)}/12`;$('score').style.color=e?(e.score>=80?'var(--ok)':'var(--hot)'):'var(--ink)'}
 function list(){$('tasks').innerHTML=(S.auto?['Đề máy (cần ở P)','Đạp phanh, vào D, đạt 10 km/h','Tăng tốc đạt 40 km/h','Dừng hẳn, máy vẫn nổ','Vào R và lùi 10 mét']:TASKS).map((t,i)=>`<li class="${i<S.task?'done':i==S.task?'now':''}">${t}</li>`).join('')}
 const COL=[30,85,140],GATE={1:[0,30],2:[0,130],3:[1,30],4:[1,130],5:[2,30],R:[2,130]};
-let kx=85,ky=80,drag=false;
+let kx=85,ky=80,drag=false,autoDragging=false;
 function knob(){$('knob').setAttribute('transform',`translate(${kx} ${ky})`);$('kt').textContent=S.gear}
-function gearUI(){document.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a==S.gear));if(!drag){const p=GATE[S.gear];kx=p?COL[p[0]]:85;ky=p?p[1]:80}knob()}
+function gearUI(){if(!autoDragging){const ay={P:20,R:60,N:100,D:140}[S.gear]||20;$('aknob').setAttribute('transform',`translate(72 ${ay})`);$('akt').textContent=S.gear}if(!drag){const p=GATE[S.gear];kx=p?COL[p[0]]:85;ky=p?p[1]:80}knob()}
 function dragTo(e){const r=$('gears').getBoundingClientRect(),px=(e.clientX-r.left)*170/r.width,py=(e.clientY-r.top)*160/r.height;
  if(Math.abs(ky-80)<12){const c=COL.find(c=>Math.abs(c-px)<22);
   if(c!=null&&Math.abs(py-80)>16){kx=c;ky=py}else{kx=Math.max(30,Math.min(140,px));ky=80}}
@@ -129,6 +135,15 @@ function dragTo(e){const r=$('gears').getBoundingClientRect(),px=(e.clientX-r.le
 $('knob').onpointerdown=e=>{e.preventDefault();drag=true;$('gears').setPointerCapture(e.pointerId)};
 $('gears').onpointermove=e=>{if(drag)dragTo(e)};
 $('gears').onpointerup=$('gears').onlostpointercapture=()=>{if(drag){drag=false;gearUI()}};
+$('asel').onpointerdown=e=>{e.preventDefault();autoDragging=true;$('asel').setPointerCapture(e.pointerId);autoDragTo(e)};
+$('asel').onpointermove=e=>{if(autoDragging)autoDragTo(e)};
+$('asel').onpointerup=$('asel').onpointercancel=$('asel').onlostpointercapture=e=>{if(autoDragging){const r=$('asel').getBoundingClientRect(),y=(e.clientY-r.top)*160/r.height;const n=['P','R','N','D'][Math.max(0,Math.min(3,Math.round((y-20)/40)))];autoDragging=false;shift(n);gearUI()}};
+function autoDragTo(e){const r=$('asel').getBoundingClientRect(),y=Math.max(20,Math.min(140,(e.clientY-r.top)*160/r.height));$('aknob').setAttribute('transform',`translate(72 ${y})`)}
+let wheelDrag=false,wheelLast=0;
+function wheelAngle(e){const r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*500/r.height;return{x,y,a:Math.atan2(y-500,x-400)}}
+$('c').onpointerdown=e=>{const p=wheelAngle(e);if(Math.hypot(p.x-400,p.y-500)>112)return;e.preventDefault();wheelDrag=true;wheelLast=p.a;$('c').setPointerCapture(e.pointerId)};
+$('c').onpointermove=e=>{if(!wheelDrag)return;const p=wheelAngle(e);let d=p.a-wheelLast;if(d>Math.PI)d-=Math.PI*2;if(d< -Math.PI)d+=Math.PI*2;S.wheel=Math.max(-1,Math.min(1,(S.wheel||0)+d*1.3));wheelLast=p.a};
+$('c').onpointerup=$('c').onpointercancel=$('c').onlostpointercapture=()=>{if(wheelDrag){wheelDrag=false;S.wheel=0}};
 function shift(n){if(S.auto)return autoShift(n);if(n==S.gear)return;
  if(n!='N'&&S.c<.7)return say('Rẹt rẹt! Phải đạp hết côn mới vào số được.',1);
  if(n=='R'&&S.v>.5||n!='R'&&n!='N'&&S.v<-.5)return say('Dừng xe hẳn rồi mới đổi chiều tiến/lùi.',1);
@@ -148,6 +163,7 @@ $('start').onclick=ignite;$('reset').onclick=reset;
 function startSound(){if(!actx){actx=new AudioContext();osc=actx.createOscillator();vol=actx.createGain();const f=actx.createBiquadFilter();f.frequency.value=350;osc.type='sawtooth';vol.gain.value=0;osc.connect(f).connect(vol).connect(actx.destination);osc.start()}actx.resume().then(()=>$('sound').textContent='Tắt tiếng máy').catch(()=>{$('sound').textContent='Bật tiếng máy'})}
 function wakeSound(e){if(e&&e.target.closest&&e.target.closest('#sound'))return;if(actx&&actx.state=='suspended')startSound()}
 $('sound').onclick=()=>{if(!actx||actx.state=='closed')startSound();else{actx.close();actx=null;$('sound').textContent='Bật tiếng máy'}};
+function syncSignalSound(){clearInterval(sigTimer);sigTimer=null;if(S.sig===0&&!S.hazard)return;if(!sigCtx||sigCtx.state==='closed')sigCtx=new AudioContext();sigCtx.resume();const beep=()=>{if(!sigCtx||sigCtx.state!=='running')return;const o=sigCtx.createOscillator(),v=sigCtx.createGain();o.type='square';o.frequency.value=880;v.gain.setValueAtTime(.0001,sigCtx.currentTime);v.gain.exponentialRampToValueAtTime(.035,sigCtx.currentTime+.008);v.gain.exponentialRampToValueAtTime(.0001,sigCtx.currentTime+.09);o.connect(v).connect(sigCtx.destination);o.start();o.stop(sigCtx.currentTime+.1)};beep();sigTimer=setInterval(beep,500)}
 addEventListener('pointerdown',wakeSound,{passive:true});addEventListener('keydown',wakeSound);
 const MAP={KeyQ:'clutch',KeyE:'gas',ArrowUp:'gas',KeyW:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
 addEventListener('keydown',e=>{if(e.code=='KeyF'){S.flash=true;$('flash').classList.add('on')}const k=MAP[e.code],m=e.code.match(/^(?:Digit|Numpad)([0-6])$/);
@@ -157,11 +173,6 @@ addEventListener('keyup',e=>{if(MAP[e.code])keys[MAP[e.code]]=0;if(e.code=='KeyF
 addEventListener('blur',()=>{keys={};held={}});
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[b.dataset.k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held[b.dataset.k]=0;b.oncontextmenu=e=>e.preventDefault()});
 const down=k=>keys[k]||held[k];
-let wheelDrag=false,wheelLast=0;
-function wheelAngle(e){const r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*500/r.height;return{x,y,a:Math.atan2(y-430,x-400)}}
-$('c').onpointerdown=e=>{const p=wheelAngle(e);if(Math.hypot(p.x-400,p.y-430)>76)return;e.preventDefault();wheelDrag=true;wheelLast=p.a;wheelDrag.lastId=e.pointerId;$('c').setPointerCapture(e.pointerId)};
-$('c').onpointermove=e=>{if(!wheelDrag)return;const p=wheelAngle(e);let d=p.a-wheelLast;if(d>Math.PI)d-=Math.PI*2;if(d< -Math.PI)d+=Math.PI*2;S.wheel=Math.max(-1,Math.min(1,(S.wheel||0)+d*1.3));wheelLast=p.a};
-$('c').onpointerup=$('c').onpointercancel=$('c').onlostpointercapture=()=>{if(wheelDrag){wheelDrag=false;S.wheel=0}};
 const move=(a,to,up,dn,dt)=>a<to?Math.min(to,a+up*dt):Math.max(to,a-dn*dt);
 function step(dt){
  S.c=move(S.c,down('clutch')?1:0,6,.45,dt);
@@ -198,9 +209,10 @@ function obstacles(){mark();
   else{box('#111',-135,50,60,50);box('#111',75,50,60,50);box('#2563b8',-150,150,300,115);box('#2563b8',-110,235,220,90);box('#9fc4de',-92,218,184,60);box('#ff3b30',-140,128,55,28);box('#ff3b30',85,128,55,28);box('#fff',-40,95,80,30)}}
  const n=S.obs.find(o=>Math.abs(o.x-S.x)<HW[o.t]);
  if(n&&n.d-S.dist<60)text('Phía trước có vật cản: '+Math.round(n.d-S.dist)+' m',400,168,15,'#fff3b0')}
-function xui(){$('chk').textContent=(S.chk?'✓ ':'')+'Kiểm tra an toàn (K)';$('belt').textContent=(S.belt?'Đã thắt dây':'Thắt dây')+' (B)';$('sl').textContent=(S.sig==-1?'● ':'')+'◀ Xi nhan (Z)';$('sr').textContent=(S.sig==1?'● ':'')+'Xi nhan (X) ▶'}
+function xui(){$('chk').textContent=(S.chk?'✓ ':'')+'Kiểm tra an toàn (K)';$('belt').textContent=(S.belt?'Đã thắt dây':'Thắt dây')+' (B)';$('sl').textContent=(S.sig==-1?'● ':'')+'◀ Xi nhan (Z)';$('sr').textContent=(S.sig==1?'● ':'')+'Xi nhan (X) ▶';$('chk').title='Kiểm tra an toàn (K)';$('belt').title=(S.belt?'Đã thắt dây':'Thắt dây')+' (B)';$('sl').title='Xi nhan trái (Z)';$('sr').title='Xi nhan phải (X)'}
 $('chk').onclick=()=>{S.chk=true;xui();say('Đã quan sát, kiểm tra an toàn.')};
-$('belt').onclick=()=>{S.belt=!S.belt;xui()};$('sl').onclick=()=>{S.sig=S.sig==-1?0:-1;xui()};$('sr').onclick=()=>{S.sig=S.sig==1?0:1;xui()};
+$('belt').onclick=()=>{S.belt=!S.belt;xui()};$('sl').onclick=()=>{S.sig=S.sig==-1?0:-1;syncSignalSound();xui()};$('sr').onclick=()=>{S.sig=S.sig==1?0:1;syncSignalSound();xui()};
+const signalLayout=matchMedia('(max-width:700px)'),moveSignalButtons=()=>{$('dash').append($('signal-controls'));$('signal-controls').append($('sl'),$('sr'))};moveSignalButtons();signalLayout.addEventListener?signalLayout.addEventListener('change',moveSignalButtons):signalLayout.addListener(moveSignalButtons);
 const BAI=[['start','1. Xuất phát: K kiểm tra, B dây, Z xi nhan, hạ phanh tay, vào số'],
 ['over','2. Vượt xe: Z, sang trái vượt, qua rồi X về làn phải'],
 ['lane','3. Tăng tốc, chuyển làn: đạt 40 km/h, Z sang trái, X về phải'],
@@ -214,11 +226,11 @@ const BAI=[['start','1. Xuất phát: K kiểm tra, B dây, Z xi nhan, hạ phan
 ['stop','11. Đèn đỏ: dừng trước vạch, chờ đèn xanh',0,'light',''],
 ['end','12. Kết thúc: X, dừng, về N, phanh tay, K quan sát']];
 $('exam').onclick=()=>{reset();S.obs=[];S.ex={i:0,score:100,t:0,n:0,er:0,st:0,w:0,target:0,cmd:BAI[0][1]};say('Thi 12 bài. 100 điểm, đạt từ 80.')};
-function hazard(){S.hazard=!S.hazard;$('danger').classList.toggle('on',S.hazard);$('danger').title=S.hazard?'Tắt đèn cảnh báo nguy hiểm':'Bật đèn cảnh báo nguy hiểm';say(S.hazard?'Đã bật đèn cảnh báo nguy hiểm.':'Đã tắt đèn cảnh báo nguy hiểm.');if(S.ex&&BAI[S.ex.i][0]=='hazard'&&S.hazard)S.ex.hazard=true}
+function hazard(){S.hazard=!S.hazard;syncSignalSound();$('danger').classList.toggle('on',S.hazard);$('danger').title=S.hazard?'Tắt đèn cảnh báo nguy hiểm':'Bật đèn cảnh báo nguy hiểm';say(S.hazard?'Đã bật đèn cảnh báo nguy hiểm.':'Đã tắt đèn cảnh báo nguy hiểm.');if(S.ex&&BAI[S.ex.i][0]=='hazard'&&S.hazard)S.ex.hazard=true}
 $('danger').onclick=hazard;
 function exam(dt){const e=S.ex;if(!e||e.done)return;const kmh=S.v*3.6,b=BAI[e.i],z=e.target-S.dist;
  const ded=(n,m)=>{e.score-=n;say('-'+n+' điểm: '+m,1)},end=(ok,m)=>{e.done=true;e.cmd=(ok?'ĐẠT ':'TRƯỢT ')+Math.max(0,e.score)+'/100';say(m,!ok)};
- const next=()=>{e.i++;e.st=0;e.w=0;e.target=S.dist+120;S.obs=BAI[e.i][0]=='over'?[{d:e.target,x:0,t:2}]:[];if(BAI[e.i][0]=='hazard'){S.hazard=false;$('danger').classList.remove('on')};e.cmd=BAI[e.i][1]};
+ const next=()=>{e.i++;e.st=0;e.w=0;e.target=S.dist+120;S.obs=BAI[e.i][0]=='over'?[{d:e.target,x:0,t:2}]:[];if(BAI[e.i][0]=='hazard'){S.hazard=false;syncSignalSound();$('danger').classList.remove('on')};e.cmd=BAI[e.i][1]};
  if(S.hits)return end(false,'Đình chỉ: va chạm.');
  if(S.stalls>e.n){e.n=S.stalls;ded(5,'chết máy')}
  if(S.errs>e.er){e.er=S.errs;ded(5,'số không hợp tốc độ')}
@@ -305,14 +317,13 @@ function autoDrive(dt){if(!S.on)return 0;const kmh=Math.abs(S.v)*3.6;
  const goal=Math.min(6200,r?Math.max(750+S.t*1600,wr):750+S.t*4500);S.ar+=(goal-S.ar)*Math.min(1,dt*4);S.rpm=S.ar;
  if(!r||r<0&&S.v<-7)return 0;
  return Math.sign(r)*(S.t*130*Math.abs(r)*4.06/.3+Math.max(0,700-Math.abs(S.v)*300))}
-function modeUI(){$('mode').textContent=AUTO?'Hộp số: tự động':'Hộp số: sàn';$('gears').style.display=AUTO?'none':'';$('asel').style.display=AUTO?'flex':'none';document.querySelector('.ped[data-k=clutch]').style.display=AUTO?'none':''}
+function modeUI(){$('mode').textContent=AUTO?'Hộp số: tự động':'Hộp số: sàn';$('mode').title=AUTO?'Hộp số tự động':'Hộp số sàn';$('mode').setAttribute('aria-label',$('mode').title);$('gears').style.display=AUTO?'none':'';$('asel').style.display=AUTO?'block':'none';document.querySelector('.ped[data-k=clutch]').style.display=AUTO?'none':''}
 $('mode').onclick=()=>{AUTO=!AUTO;reset();say(AUTO?'Số tự động: đề máy, đạp phanh, chọn D.':'Số sàn.')};
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>shift(b.dataset.a));
 function env(){modeUI();const lens='M10 5c-8 0-8 14 0 14z',L=S.light,W=S.wm;
  $('lt').innerHTML=icon(lens+['','M14 8l7 3M14 12l7 3M14 16l7 3','M14 7h8M14 12h8M14 17h8'][L],['currentColor','#17a864','#2f80ed'][L])+['Tắt','Cốt','Pha'][L]+' (L)';
  $('wi').innerHTML=icon('M2 9q10-9 20 0l-6 9q-4-2-8 0zM12 19L7 7',W?'#2f80ed':'currentColor')+['Tắt','Chậm','Nhanh'][W]+' (G)';
  xui();$('lt').title='Đèn pha / cốt';$('wi').title='Gạt nước';
- $('nt').innerHTML=`<span>${S.night?'🌙':'☀️'}</span>${S.night?'Trời tối':'Trời sáng'}`;$('rn').innerHTML=`<span>${S.rain?'🌧️':'⛅'}</span>${S.rain?'Đang mưa':'Không mưa'}`}
+ $('nt').innerHTML=`<span>${S.night?'🌙':'☀️'}</span>${S.night?'Trời tối':'Trời sáng'}`;$('rn').innerHTML=`<span>${S.rain?'🌧️':'⛅'}</span>${S.rain?'Đang mưa':'Không mưa'}`;$('nt').title=S.night?'Trời tối':'Trời sáng';$('rn').title=S.rain?'Đang mưa':'Không mưa';for(const[id,label]of[['lt','Đèn pha / cốt'],['wi','Gạt nước'],['flash','Nháy đèn pha'],['nt',S.night?'Trời tối':'Trời sáng'],['rn',S.rain?'Đang mưa':'Không mưa'],['sound','Bật hoặc tắt tiếng máy'],['reset','Chơi lại'],['exam','Thi đường trường']])$(id).setAttribute('aria-label',label)}
 $('lt').onclick=()=>{S.light=(S.light+1)%3;env()};$('wi').onclick=()=>{S.wm=(S.wm+1)%3;env()};
 $('flash').onpointerdown=e=>{e.preventDefault();S.flash=true;$('flash').classList.add('on');$('flash').setPointerCapture(e.pointerId)};$('flash').onpointerup=$('flash').onpointercancel=$('flash').onlostpointercapture=()=>{S.flash=false;$('flash').classList.remove('on')};
 $('nt').onclick=()=>{S.night=!S.night;env()};$('rn').onclick=()=>{S.rain=!S.rain;env()};
@@ -361,9 +372,11 @@ function draw(){
  quad('#202a31',[[0,325],[200,305],[600,305],[800,325],[800,500],[0,500]]);
  quad('#11181d',[[0,0],[70,0],[0,250]]);quad('#11181d',[[800,0],[730,0],[800,250]]);
  cluster();
- g.save();g.translate(400,430);g.rotate(S.steer*1.8);g.strokeStyle='#080c0f';g.lineWidth=14;g.beginPath();g.arc(0,0,62,0,7);g.stroke();
- g.lineWidth=11;g.beginPath();g.moveTo(-58,0);g.lineTo(58,0);g.moveTo(0,0);g.lineTo(0,57);g.stroke();
- g.fillStyle='#303c45';g.beginPath();g.ellipse(0,3,27,20,0,0,7);g.fill();g.restore();
+ g.save();g.translate(400,500);g.rotate(S.steer*.8);g.shadowBlur=0;g.shadowOffsetY=0;g.strokeStyle='#030405';g.lineWidth=25;g.beginPath();g.arc(0,0,96,0,Math.PI*2);g.stroke();
+ g.strokeStyle='#030405';g.lineWidth=6;g.beginPath();g.arc(0,0,96,0,Math.PI*2);g.stroke();
+ g.strokeStyle='#030405';g.lineWidth=19;g.beginPath();g.moveTo(-67,-68);g.lineTo(-20,-28);g.moveTo(67,-68);g.lineTo(20,-28);g.moveTo(0,-42);g.lineTo(0,-96);g.moveTo(-20,-12);g.lineTo(-64,70);g.moveTo(20,-12);g.lineTo(64,70);g.moveTo(0,2);g.lineTo(0,96);g.stroke();
+ g.strokeStyle='#030405';g.lineWidth=8;g.beginPath();g.moveTo(-67,-68);g.lineTo(-20,-28);g.moveTo(67,-68);g.lineTo(20,-28);g.moveTo(0,-42);g.lineTo(0,-96);g.moveTo(-20,-12);g.lineTo(-64,70);g.moveTo(20,-12);g.lineTo(64,70);g.moveTo(0,2);g.lineTo(0,96);g.stroke();
+ g.fillStyle='#080a0b';g.strokeStyle='#030405';g.lineWidth=4;g.beginPath();g.ellipse(0,-20,28,22,0,0,Math.PI*2);g.fill();g.stroke();g.restore();
  if(S.c<.7&&S.c>.3)text('Côn đang ở điểm bám',400,62,15,'#7a3b00');
  if(S.warn)text(S.warn,400,85,19,'#a31209');
  if(S.ex){g.fillStyle='#0b151cdd';g.fillRect(100,274,600,28);text(S.ex.cmd+(S.ex.done?'':'  ('+S.ex.score+' điểm)'),400,293,14,'#ffe27a')}
