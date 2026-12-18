@@ -1,380 +1,1221 @@
-<!doctype html>
-<html lang="vi">
+<!DOCTYPE html>
+<html lang="vi" class="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tập lái xe đường trường</title>
-<meta name="claude:search" content="Game giả lập lái xe số sàn kiểu Vios. Người chơi đạp côn, vào số, đề máy, đánh lái và làm các bài tập. Có buồng lái, đồng hồ vòng tua, tốc độ và cần số chữ H.">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#e6ebee;--ink:#17242d;--panel:#fff;--line:#bcc8cf;--hot:#d9362b;--ok:#17845b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191f;--ink:#e3edf2;--panel:#1b2830;--line:#364852;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#10191f;--ink:#e3edf2;--panel:#1b2830;--line:#364852;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px 'Be Vietnam Pro',system-ui,sans-serif}
-#wrap{display:flex;flex-direction:column;gap:8px;padding:0 12px;max-width:100vw;min-height:100dvh;overflow-x:hidden}
-main{width:100%;min-width:0;padding:10px 0}
-#c{width:min(100%,calc(72vh * 1.6),calc((100dvh - 560px) * 1.6));aspect-ratio:8/5;height:auto;margin:auto}
-#envp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px 0;min-width:0}
-#envp h2{font-size:15px;margin:6px 0}
-#envp button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:40px;padding:5px 3px;font-size:clamp(9px,2.5vw,12px);line-height:1.15}
-#danger{width:58px;height:58px;flex:none;padding:0;border:3px solid #727f86;border-radius:50%;color:#fff;background:radial-gradient(circle at 50% 30%,#ff594d,#a5120b 72%);box-shadow:0 0 0 2px #35434b,0 4px 7px #0008,inset 0 2px 4px #fff5;font-size:26px;line-height:1;touch-action:manipulation}
-#danger.on{background:radial-gradient(circle at 50% 30%,#ff897a,#e21b0d 72%);box-shadow:0 0 0 2px #35434b,0 0 16px #ff2b1dcc,inset 0 2px 4px #fff8}
-#danger small{display:block;font-size:8px;font-weight:800;line-height:1.1;letter-spacing:.3px}
-#steer-controls{display:grid;grid-template-columns:minmax(0,1fr) 58px 108px minmax(0,1fr);align-items:center;gap:8px;margin:14px 0 4px;width:100%}
-#steer-controls [data-k]{min-width:0;width:100%;height:58px;padding:6px 3px;white-space:normal;font-size:clamp(10px,2.8vw,14px)}
-#envp span{font-size:30px;line-height:1.1}
-#lt,#wi{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px}
-#scoreboard{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:8px auto 0;padding:10px 16px;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-weight:800}
-#scoreboard strong{font-size:20px;color:var(--ok)}
-aside{padding:10px 0;line-height:1.55}
-aside h2{font-size:15px;margin:16px 0 6px}
-aside dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
-aside dt{font-weight:800}
-aside dd{margin:0}
-@media(min-width:820px){#wrap{flex-direction:row;align-items:flex-start;min-height:100dvh}aside{order:-1;width:240px;flex:none}#envp{display:flex;flex-direction:column;width:110px;flex:none;gap:8px;padding:10px 0}#envp button{min-height:46px;padding:8px 5px;font-size:12px}main{flex:1}#c{width:min(100%,calc(72vh * 1.6),calc((100dvh - 370px) * 1.6))}}
-h1{font-size:20px;margin:0 0 8px;font-weight:800}
-canvas{width:100%;display:block;border-radius:14px;touch-action:none}
-#msg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px) 120px;gap:8px;align-items:stretch;width:100%;max-width:100%;min-width:0}
-button{font:600 14px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-button.on{background:var(--ink);color:var(--bg)}
-#well{display:flex;flex:1;min-width:0;width:100%;padding:0 6px 6px;background:linear-gradient(#0b1014,#2a343b);border-radius:12px}
-.ped{flex:1;height:170px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;color:#e3edf2;font-size:12px}
-.ped u{width:11px;height:44px;background:linear-gradient(90deg,#525d64,#b4bec4,#525d64)}
-.ped i{width:60px;height:54px;border:4px solid #8f9aa1;border-radius:9px 9px 18px 18px;background:repeating-linear-gradient(#11161a 0 5px,#414c54 5px 9px);box-shadow:0 9px 9px #000b;transform-origin:top}
-.ped[data-k=brake] i{width:76px}
-.ped[data-k=gas] u{height:20px}
-.ped[data-k=gas] i{width:36px;height:86px;border-radius:8px 8px 14px 14px}
-.ped span{margin-top:auto}
-#gears{width:100%;max-width:170px;height:auto;aspect-ratio:170/160;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
-#knob{cursor:grab}
-#side{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:1;min-width:170px}
-#start{grid-row:span 2;justify-self:center;align-self:center;width:108px;height:108px;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#eef3f6;font-size:9px;letter-spacing:1px;border:6px solid #aab6bd;background:radial-gradient(circle at 50% 30%,#4a565e,#0d1216 70%);box-shadow:0 0 0 2px #56636b,0 7px 12px #0007,inset 0 3px 5px #fff3;transition:transform .08s,box-shadow .08s}
-#start b{font-size:17px;line-height:1.1}
-#start small{opacity:.7;letter-spacing:0}
-#start i{width:22px;height:5px;border-radius:3px;background:#ff5a45;box-shadow:0 0 8px #ff5a45}
-#start.live i{background:#4dffa8;box-shadow:0 0 10px #4dffa8}
-#start:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 2px #56636b,0 2px 5px #0007,inset 0 4px 10px #000}
-@media(max-width:380px){#wrap{padding-inline:6px}#steer-controls{grid-template-columns:minmax(0,1fr) 48px 82px minmax(0,1fr);gap:4px}#danger{width:48px;height:48px;font-size:22px}#danger small{font-size:7px}#start{width:82px;height:82px;font-size:7px;border-width:4px}#start b{font-size:13px}#steer-controls [data-k]{height:52px;font-size:10px}.row{gap:5px}#gears{width:min(170px,45vw)}}
-@media(max-width:700px){#wrap{gap:3px;padding:0 6px;height:100dvh;min-height:0;overflow:hidden}main{padding:2px 0;display:flex;flex-direction:column;min-height:0;flex:1}#c{width:min(100%,calc(50dvh * 1.6));flex:none}#envp{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:2px 0;flex:none}#envp h2{grid-column:1/-1;margin:1px 0;font-size:12px}#envp button{min-height:28px;padding:2px 1px;font-size:8px}#envp span{font-size:18px}#hb{grid-column:span 1;width:100%;max-width:56px;height:42px;align-self:center;justify-self:center;padding:0}.row{grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:6px}#well{grid-column:1;grid-row:1;width:100%;min-width:0}#gears{grid-column:2;grid-row:1;width:100%;max-width:150px}#asel{grid-column:1;grid-row:2;flex-direction:row!important;width:100%!important;align-self:start}#asel button{flex:1;min-width:0}.ped{min-width:0;font-size:clamp(9px,2.7vw,12px)}.ped u{width:9px}.ped i{width:min(60px,15vw)}.ped[data-k=brake] i{width:min(76px,18vw)}.ped[data-k=gas] i{width:min(36px,10vw)}aside{display:none}}
-@media(max-width:380px){#wrap{padding-inline:6px}#steer-controls{grid-template-columns:minmax(0,1fr) 48px 82px minmax(0,1fr);gap:4px}#danger{width:48px;height:48px;font-size:22px}#danger small{font-size:7px}#start{width:82px;height:82px;font-size:7px;border-width:4px}#start b{font-size:13px}#steer-controls [data-k]{height:52px;font-size:10px}.row{gap:5px}.ped{font-size:9px}.ped[data-k=brake] i{width:min(64px,18vw)}}
-ol{padding-left:20px;line-height:1.7}
-li.done{color:var(--ok);text-decoration:line-through}
-li.now{font-weight:800}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn thi 120 Tình huống Mô phỏng (3 Ngày) – TT 17/2026/TT-BXD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Glassmorphism & Card Depth */
+    .glass-header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .dark .glass-header {
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .card-elevated {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    }
+    .card-elevated:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 32px -8px rgba(37, 99, 235, 0.12);
+    }
+    .dark .card-elevated {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+    .dark .card-elevated:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 16px 32px -8px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Active Tab Pill */
+    .tab-active {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45);
+    }
+
+    /* Flashcard reveal animation */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlide 0.22s ease-out forwards;
+    }
+
+    /* Subtle ambient background */
+    .bg-ambient {
+      background-color: #F8FAFC;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.06) 0px, transparent 48%);
+    }
+    .dark .bg-ambient {
+      background-color: #0B1120;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.14) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.12) 0px, transparent 48%);
+    }
+  </style>
 </head>
-<body>
-<div id="wrap">
-<main>
-<canvas id="c" width="800" height="500"></canvas>
-<div id="scoreboard" aria-live="polite"><span>Điểm thi:</span><strong id="score">—</strong><span id="score-status">Chưa bắt đầu</span></div>
-<div id="steer-controls"><button data-k="left">◀ Lái trái (A)</button><button id="danger" aria-label="Bật hoặc tắt đèn cảnh báo nguy hiểm"><span>⚠</span><small>HAZARD</small></button><button id="start" aria-label="Đề hoặc tắt máy, phím R"><i></i>ENGINE<b>START<br>STOP</b><small>phím R</small></button><button data-k="right">Lái phải (D) ▶</button></div>
-<div id="msg" aria-live="polite"></div>
-<div class="row">
- <div id="well">
- <button class="ped" data-k="clutch"><u></u><i></i><span>Côn (Q)</span></button>
- <button class="ped" data-k="brake"><u></u><i></i><span>Phanh (W)</span></button>
- <button class="ped" data-k="gas"><u></u><i></i><span>Ga (E)</span></button>
- </div>
- <div id="asel" style="display:none;flex-direction:column;gap:5px;width:80px"><button data-a="P">P</button><button data-a="R">R</button><button data-a="N">N</button><button data-a="D">D</button></div>
- <svg id="gears" viewBox="0 0 170 160" role="img" aria-label="Cần số, kéo núm theo rãnh chữ H">
-  <path d="M30 30V130M85 30V130M140 30V130M30 80H140" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/>
-  <g fill="var(--ink)" font-size="14" font-weight="800" text-anchor="middle"><text x="30" y="16">1</text><text x="85" y="16">3</text><text x="140" y="16">5</text><text x="30" y="154">2</text><text x="85" y="154">4</text><text x="140" y="154">R</text></g>
-  <g id="knob"><circle r="19" fill="#182229" stroke="#9fb2bd" stroke-width="3"/><text id="kt" y="5" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">N</text></g>
- </svg>
-</div>
-</main>
-<section id="envp"><h2>Đèn, thời tiết</h2><svg id="hb" viewBox="0 0 120 160" width="120" height="160" role="img" aria-label="Phanh tay, kéo lên để phanh" style="background:var(--panel);border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none;cursor:grab">
-  <path d="M6 140H70L58 118H14Z" fill="var(--line)"/>
-  <g id="lever"><path d="M18 130H72" stroke="#8c9aa3" stroke-width="9" stroke-linecap="round"/><path d="M66 130H100" stroke="#182229" stroke-width="19" stroke-linecap="round"/><circle cx="110" cy="130" r="5" fill="#d9362b"/></g>
-  <text id="hbt" x="60" y="155" font-size="11" font-weight="800" text-anchor="middle" fill="var(--ink)"></text>
- </svg><button id="mode"></button><button id="lt"></button><button id="flash" aria-label="Nhấn giữ để nháy đèn pha">Nháy đèn pha (F)</button><button id="wi"></button><button id="nt"></button><button id="rn"></button><button id="sound">Bật tiếng máy</button><button id="reset">Chơi lại</button><button id="exam">Thi đường trường</button><button id="chk"></button><button id="belt"></button><button id="sl"></button><button id="sr"></button></section>
-<aside>
-<h1>Tập lái xe đường trường</h1>
-<h2>Phím điều khiển</h2>
-<dl><dt>R</dt><dd>Đề / tắt máy</dd><dt>Q, W, E</dt><dd>Côn, phanh, ga</dd><dt>A, D</dt><dd>Lái trái, phải</dd><dt>1–5, 6, N</dt><dd>Vào số, số lùi, số mo</dd><dt>Space</dt><dd>Phanh tay</dd><dt>L, G</dt><dd>Đèn, gạt nước</dd><dt>K</dt><dd>Kiểm tra an toàn</dd><dt>B</dt><dd>Dây an toàn</dd><dt>Z, X</dt><dd>Xi nhan trái, phải</dd></dl>
-<h2>Cách xuất phát</h2>
-<p>đạp côn, vào số 1, hạ phanh tay, giữ ga rồi nhả côn. Vào số: giữ phím Q, rồi dùng chuột kéo núm cần số theo rãnh chữ H.</p>
-<p>Tốc độ theo số (km/h): số 1: 0–20, số 2: 10–35, số 3: 25–55, số 4: 40–80, số 5: từ 55. Đi số cao quá chậm hơn 3 giây sẽ chết máy.</p>
-<h2>Thi đường trường 12 bài (mô phỏng)</h2>
-<p>Bấm nút thi ở cột phải rồi làm theo lệnh trên màn hình. Đạt từ 80/100 điểm.</p>
-<h2>Bài tập</h2>
-<ol id="tasks"></ol>
-</aside>
-</div>
-<script>
-const $=id=>document.getElementById(id),g=$('c').getContext('2d');
-const RATIO={R:-3.21,N:0,1:3.55,2:1.91,3:1.31,4:1.03,5:.85};
-const TASKS=['Đề máy (về N hoặc đạp côn)','Xuất phát số 1, đạt 10 km/h','Lên số 3 và đạt 40 km/h','Dừng hẳn, máy vẫn nổ','Cài số R và lùi 10 mét'];
-let S,keys={},held={},actx,osc,vol,AUTO=false;
-function reset(){S={on:false,rpm:0,v:0,gear:AUTO?'P':'N',auto:AUTO,ag:1,ar:900,c:0,b:0,t:0,steer:0,x:0,dist:0,hand:true,pull:1,task:0,rev:0,stalls:0,low:0,errs:0,warn:'',light:0,wm:0,wp:0,wa:3.2,night:false,rain:false,hits:0,obs:[],belt:false,sig:0,hazard:false,flash:false};$('danger').classList.remove('on');$('flash').classList.remove('on');say('Bấm "Đề máy" để bắt đầu.');list();hbUI();gearUI();env()}
-function say(m,bad){S.msg=m;S.bad=bad;$('msg').textContent=m}
-function scoreUI(){const e=S.ex;$('score').textContent=e?Math.max(0,e.score)+'/100':'—';$('score-status').textContent=!e?'Chưa bắt đầu':e.done?(e.score>=80?'ĐẠT':'CHƯA ĐẠT'):`Bài ${Math.min(e.i+1,12)}/12`;$('score').style.color=e?(e.score>=80?'var(--ok)':'var(--hot)'):'var(--ink)'}
-function list(){$('tasks').innerHTML=(S.auto?['Đề máy (cần ở P)','Đạp phanh, vào D, đạt 10 km/h','Tăng tốc đạt 40 km/h','Dừng hẳn, máy vẫn nổ','Vào R và lùi 10 mét']:TASKS).map((t,i)=>`<li class="${i<S.task?'done':i==S.task?'now':''}">${t}</li>`).join('')}
-const COL=[30,85,140],GATE={1:[0,30],2:[0,130],3:[1,30],4:[1,130],5:[2,30],R:[2,130]};
-let kx=85,ky=80,drag=false;
-function knob(){$('knob').setAttribute('transform',`translate(${kx} ${ky})`);$('kt').textContent=S.gear}
-function gearUI(){document.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a==S.gear));if(!drag){const p=GATE[S.gear];kx=p?COL[p[0]]:85;ky=p?p[1]:80}knob()}
-function dragTo(e){const r=$('gears').getBoundingClientRect(),px=(e.clientX-r.left)*170/r.width,py=(e.clientY-r.top)*160/r.height;
- if(Math.abs(ky-80)<12){const c=COL.find(c=>Math.abs(c-px)<22);
-  if(c!=null&&Math.abs(py-80)>16){kx=c;ky=py}else{kx=Math.max(30,Math.min(140,px));ky=80}}
- else ky=py;
- ky=Math.max(30,Math.min(130,ky));
- if(Math.abs(ky-80)>36){const i=COL.indexOf(kx),n=Object.keys(GATE).find(n=>GATE[n][0]==i&&(GATE[n][1]<80)==(ky<80));
-  shift(n);if(S.gear!=n)ky=80+36*Math.sign(ky-80)}
- else if(S.gear!='N')shift('N');
- knob()}
-$('knob').onpointerdown=e=>{e.preventDefault();drag=true;$('gears').setPointerCapture(e.pointerId)};
-$('gears').onpointermove=e=>{if(drag)dragTo(e)};
-$('gears').onpointerup=$('gears').onlostpointercapture=()=>{if(drag){drag=false;gearUI()}};
-function shift(n){if(S.auto)return autoShift(n);if(n==S.gear)return;
- if(n!='N'&&S.c<.7)return say('Rẹt rẹt! Phải đạp hết côn mới vào số được.',1);
- if(n=='R'&&S.v>.5||n!='R'&&n!='N'&&S.v<-.5)return say('Dừng xe hẳn rồi mới đổi chiều tiến/lùi.',1);
- S.gear=n;gearUI();say(n=='N'?'Đang ở số mo.':'Đã vào số '+n+'.')}
-function ignite(){if(S.on){S.on=false;return say('Đã tắt máy.')}
- if(S.auto?!'PN'.includes(S.gear):S.gear!='N'&&S.c<.8)return say(S.auto?'Về P hoặc N rồi mới đề.':'Về N hoặc đạp hết côn rồi mới đề.',1);
- S.on=true;S.rpm=900;say(S.auto?'Máy nổ. Giữ phanh (W), chọn D.':'Máy nổ. Đạp côn, vào số 1.')}
-function hbUI(){$('lever').setAttribute('transform',`rotate(${-(6+52*S.pull)} 18 130)`);$('hbt').textContent=S.hand?'Đang kéo (Space)':'Đã hạ (Space)'}
-function setPull(p){S.pull=Math.max(0,Math.min(1,p));const on=S.pull>.15;if(on!=S.hand){S.hand=on;say(on?'Đã kéo phanh tay.':'Đã hạ phanh tay.')}hbUI()}
-function hand(){setPull(S.hand?0:1)}
-let hy=null,hp=0;
-$('hb').onpointerdown=e=>{e.preventDefault();hy=e.clientY;hp=S.pull;$('hb').setPointerCapture(e.pointerId)};
-$('hb').onpointermove=e=>{if(hy!=null)setPull(hp+(hy-e.clientY)/70)};
-$('hb').onpointerup=$('hb').onlostpointercapture=()=>{if(hy!=null){hy=null;if(!S.hand)setPull(0)}};
-$('start').onclick=ignite;$('reset').onclick=reset;
-function startSound(){if(!actx){actx=new AudioContext();osc=actx.createOscillator();vol=actx.createGain();const f=actx.createBiquadFilter();f.frequency.value=350;osc.type='sawtooth';vol.gain.value=0;osc.connect(f).connect(vol).connect(actx.destination);osc.start()}actx.resume().then(()=>$('sound').textContent='Tắt tiếng máy').catch(()=>{$('sound').textContent='Bật tiếng máy'})}
-function wakeSound(e){if(e&&e.target.closest&&e.target.closest('#sound'))return;if(actx&&actx.state=='suspended')startSound()}
-$('sound').onclick=()=>{if(!actx||actx.state=='closed')startSound();else{actx.close();actx=null;$('sound').textContent='Bật tiếng máy'}};
-addEventListener('pointerdown',wakeSound,{passive:true});addEventListener('keydown',wakeSound);
-const MAP={KeyQ:'clutch',KeyE:'gas',ArrowUp:'gas',KeyW:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
-addEventListener('keydown',e=>{if(e.code=='KeyF'){S.flash=true;$('flash').classList.add('on')}const k=MAP[e.code],m=e.code.match(/^(?:Digit|Numpad)([0-6])$/);
- if(k){keys[k]=1;e.preventDefault()}else if(m)shift(m[1]=='0'?'N':m[1]=='6'?'R':m[1]);else if(e.code=='KeyN')shift('N');
- else if(e.code=='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)ignite();else if(e.code=='KeyK')$('chk').click();else if(e.code=='KeyB'&&!e.repeat)$('belt').click();else if(e.code=='KeyZ'&&!e.repeat)$('sl').click();else if(e.code=='KeyX'&&!e.repeat)$('sr').click();else if(e.code=='KeyL'&&!e.repeat)$('lt').click();else if(e.code=='KeyG'&&!e.repeat)$('wi').click();else if(e.code=='Space'){e.preventDefault();if(!e.repeat)hand()}});
-addEventListener('keyup',e=>{if(MAP[e.code])keys[MAP[e.code]]=0;if(e.code=='KeyF'){S.flash=false;$('flash').classList.remove('on')}if(e.code=='Space')e.preventDefault()});
-addEventListener('blur',()=>{keys={};held={}});
-document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[b.dataset.k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held[b.dataset.k]=0;b.oncontextmenu=e=>e.preventDefault()});
-const down=k=>keys[k]||held[k];
-let wheelDrag=false,wheelLast=0;
-function wheelAngle(e){const r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*500/r.height;return{x,y,a:Math.atan2(y-430,x-400)}}
-$('c').onpointerdown=e=>{const p=wheelAngle(e);if(Math.hypot(p.x-400,p.y-430)>76)return;e.preventDefault();wheelDrag=true;wheelLast=p.a;wheelDrag.lastId=e.pointerId;$('c').setPointerCapture(e.pointerId)};
-$('c').onpointermove=e=>{if(!wheelDrag)return;const p=wheelAngle(e);let d=p.a-wheelLast;if(d>Math.PI)d-=Math.PI*2;if(d< -Math.PI)d+=Math.PI*2;S.wheel=Math.max(-1,Math.min(1,(S.wheel||0)+d*1.3));wheelLast=p.a};
-$('c').onpointerup=$('c').onpointercancel=$('c').onlostpointercapture=()=>{if(wheelDrag){wheelDrag=false;S.wheel=0}};
-const move=(a,to,up,dn,dt)=>a<to?Math.min(to,a+up*dt):Math.max(to,a-dn*dt);
-function step(dt){
- S.c=move(S.c,down('clutch')?1:0,6,.45,dt);
- S.t=move(S.t,down('gas')?1:0,2.2,4,dt);
- S.b=move(S.b,down('brake')?1:0,2.5,6,dt);
- S.steer=move(S.steer,(down('right')?1:0)-(down('left')?1:0)||(S.wheel||0),2.5,2.5,dt);
- const G=(S.auto?0:RATIO[S.gear])*4.06, k=G?Math.max(0,Math.min(1,(.7-S.c)/.4)):0;
- const wr=S.v/1.885*60*G; let tc=0;
- if(k){const cap=k*k*190;tc=Math.max(-cap,Math.min(cap,(S.rpm-wr)*.8))}
- let te=0;
- if(S.on){te=S.t*140*(S.rpm<6200)+Math.max(0,Math.min(35,(820-S.rpm)*.4))-10-S.rpm*.004}
- else te=S.rpm>0?-30:0;
- S.rpm=Math.max(0,S.rpm+(te-tc)/.15*9.55*dt);
- if(S.on&&S.rpm<450){S.on=false;S.stalls++;say('Chết máy! Đạp côn, đề lại, thêm chút ga khi nhả côn.',1)}
- const drive=S.auto?autoDrive(dt):tc*G/.3, res=(Math.abs(S.v)>.01?160+.4*S.v*S.v:160)+S.b*(S.rain?5000:8000)+(S.hand?3500*S.pull:0)+(S.auto&&S.gear=='P'?20000:0)+(Math.abs(S.x)>1.1?900:0);
- if(Math.abs(S.v)<.02&&Math.abs(drive)<=res)S.v=0;
- else{const dir=Math.sign(S.v)||Math.sign(drive),nv=S.v+(drive-dir*res)/1100*dt;S.v=(S.v&&nv*S.v<0&&Math.abs(drive)<=res)?0:nv}
- S.dist+=S.v*dt;
- S.x+=(S.steer*Math.min(Math.abs(S.v),14)*.11-curve(S.dist)*S.v*S.v*.0011)*dt;
- S.x=Math.max(-2,Math.min(2,S.x));
- check(dt)}
-const HW=[.4,.65,.75];
-function traffic(){
- while(!S.ex&&S.obs.length<4){const last=S.obs.length?S.obs[S.obs.length-1].d:S.dist+20;S.obs.push({d:last+50+Math.random()*60,x:Math.random()<.65?0:-1,t:Math.random()*3|0})}
- const o=S.obs[0];if(!o)return;const dz=o.d-S.dist;
- if(S.v>0&&dz<6&&Math.abs(o.x-S.x)<HW[o.t]){S.obs.shift();S.v=0;S.hits++;say('VẦM! Đã va chạm '+S.hits+' lần. Giảm tốc và đánh lái sớm hơn.',1)}
- else if(dz<2)S.obs.shift()}
-function obstacles(){mark();
- for(const o of[...S.obs].reverse()){const z=o.d-S.dist;if(z<4||z>120)continue;
-  const p=7/z,y=170+190*p,x=400+curve(S.dist+z*.7)*z*z*.09+(o.x-S.x)*462*p;
-  const box=(c,l,t,w,h)=>{g.fillStyle=c;g.fillRect(x+l*p,y-t*p,w*p,h*p)};
-  if(o.t==0){quad('#f26b1d',[[x-55*p,y],[x,y-170*p],[x+55*p,y]]);box('#fff',-28,80,56,24);box('#f26b1d',-70,12,140,12)}
-  else if(o.t==1){box('#444',-110,60,20,60);box('#444',90,60,20,60);box('#e23b2e',-150,150,300,90);for(let i=-120;i<130;i+=90)box('#fff',i,150,40,90)}
-  else{box('#111',-135,50,60,50);box('#111',75,50,60,50);box('#2563b8',-150,150,300,115);box('#2563b8',-110,235,220,90);box('#9fc4de',-92,218,184,60);box('#ff3b30',-140,128,55,28);box('#ff3b30',85,128,55,28);box('#fff',-40,95,80,30)}}
- const n=S.obs.find(o=>Math.abs(o.x-S.x)<HW[o.t]);
- if(n&&n.d-S.dist<60)text('Phía trước có vật cản: '+Math.round(n.d-S.dist)+' m',400,168,15,'#fff3b0')}
-function xui(){$('chk').textContent=(S.chk?'✓ ':'')+'Kiểm tra an toàn (K)';$('belt').textContent=(S.belt?'Đã thắt dây':'Thắt dây')+' (B)';$('sl').textContent=(S.sig==-1?'● ':'')+'◀ Xi nhan (Z)';$('sr').textContent=(S.sig==1?'● ':'')+'Xi nhan (X) ▶'}
-$('chk').onclick=()=>{S.chk=true;xui();say('Đã quan sát, kiểm tra an toàn.')};
-$('belt').onclick=()=>{S.belt=!S.belt;xui()};$('sl').onclick=()=>{S.sig=S.sig==-1?0:-1;xui()};$('sr').onclick=()=>{S.sig=S.sig==1?0:1;xui()};
-const BAI=[['start','1. Xuất phát: K kiểm tra, B dây, Z xi nhan, hạ phanh tay, vào số'],
-['over','2. Vượt xe: Z, sang trái vượt, qua rồi X về làn phải'],
-['lane','3. Tăng tốc, chuyển làn: đạt 40 km/h, Z sang trái, X về phải'],
-['turn','4. Rẽ trái: Z, còn 20 km/h trước vạch',-1,20,'←'],
-['turn','5. Rẽ phải: X, còn 20 km/h trước vạch',1,20,'→'],
-['turn','6. Quay đầu: Z, còn 10 km/h trước vạch',-1,10,'↶'],
-['meet','7. Tránh xe ngược chiều: giữ làn phải, dưới 30 km/h'],
-['stop','8. Nhường người đi bộ: dừng trước vạch',0,'ped','🚶'],
-['hazard','9. Tình huống nguy hiểm: dừng xe, kéo phanh tay, nhấn nút thông báo nguy hiểm',0,'warn','⚠'],
-['stop','10. Đường nhánh ra đường chính: Z, dừng trước vạch',-1,'main','▲'],
-['stop','11. Đèn đỏ: dừng trước vạch, chờ đèn xanh',0,'light',''],
-['end','12. Kết thúc: X, dừng, về N, phanh tay, K quan sát']];
-$('exam').onclick=()=>{reset();S.obs=[];S.ex={i:0,score:100,t:0,n:0,er:0,st:0,w:0,target:0,cmd:BAI[0][1]};say('Thi 12 bài. 100 điểm, đạt từ 80.')};
-function hazard(){S.hazard=!S.hazard;$('danger').classList.toggle('on',S.hazard);$('danger').title=S.hazard?'Tắt đèn cảnh báo nguy hiểm':'Bật đèn cảnh báo nguy hiểm';say(S.hazard?'Đã bật đèn cảnh báo nguy hiểm.':'Đã tắt đèn cảnh báo nguy hiểm.');if(S.ex&&BAI[S.ex.i][0]=='hazard'&&S.hazard)S.ex.hazard=true}
-$('danger').onclick=hazard;
-function exam(dt){const e=S.ex;if(!e||e.done)return;const kmh=S.v*3.6,b=BAI[e.i],z=e.target-S.dist;
- const ded=(n,m)=>{e.score-=n;say('-'+n+' điểm: '+m,1)},end=(ok,m)=>{e.done=true;e.cmd=(ok?'ĐẠT ':'TRƯỢT ')+Math.max(0,e.score)+'/100';say(m,!ok)};
- const next=()=>{e.i++;e.st=0;e.w=0;e.target=S.dist+120;S.obs=BAI[e.i][0]=='over'?[{d:e.target,x:0,t:2}]:[];if(BAI[e.i][0]=='hazard'){S.hazard=false;$('danger').classList.remove('on')};e.cmd=BAI[e.i][1]};
- if(S.hits)return end(false,'Đình chỉ: va chạm.');
- if(S.stalls>e.n){e.n=S.stalls;ded(5,'chết máy')}
- if(S.errs>e.er){e.er=S.errs;ded(5,'số không hợp tốc độ')}
- if(S.rpm>4000&&!e.rv){e.rv=true;ded(5,'vòng tua quá 4000')}else if(S.rpm<3700)e.rv=false;
- const off=Math.abs(S.x)>1.1;if(off&&!e.off)ded(5,'xe ra ngoài đường');e.off=off;
- if(b[0]=='start'){
-  if(!e.moved){e.t+=dt;if(e.t>30)return end(false,'Đình chỉ: quá 30 giây chưa xuất phát.');
-   if(Math.abs(S.v)>.5){if(!S.chk)return end(false,'Đình chỉ: không kiểm tra an toàn (K).');e.moved=true;
-    const m=[!S.belt&&'dây an toàn',S.sig!=-1&&'xi nhan trái',S.hand&&'phanh tay'].filter(Boolean);if(m.length)ded(5*m.length,'lỗi '+m.join(', '))}}
-  else if((S.auto?S.gear=='D':+S.gear>=2)&&kmh>=15)next()}
- else if(b[0]=='over'||b[0]=='lane'){
-  if(!e.st&&S.x<-.55){e.st=1;if(S.sig!=-1)ded(10,'không xi nhan trái');if(b[0]=='lane'&&kmh<40)ded(5,'chưa đạt 40 km/h')}
-  else if(e.st&&S.x>-.3&&(b[0]=='lane'||z<-5)){if(S.sig!=1)ded(10,'không xi nhan phải');next()}
-  else if(z<-300){ded(10,'không hoàn thành bài');next()}}
- else if(b[0]=='turn'){if(z<=8){if(S.sig!=b[2])ded(5,'sai xi nhan');if(kmh>b[3]+2)ded(5,'không giảm tốc độ');next()}}
- else if(b[0]=='meet'){e.target-=8*dt;if(z<=8){if(S.x<-.3)ded(10,'không tránh về bên phải');if(kmh>32)ded(5,'chạy quá 30 km/h');next()}}
- else if(b[0]=='hazard'){
-  if(z<8&&!e.st){ded(25,'không dừng trước vị trí nguy hiểm');e.st=1}
-  if(S.v==0&&z<=22&&S.hand&&S.hazard){e.w+=dt;if(e.w>2){say('Đạt, đi tiếp.');next()}}
- }
- else if(b[0]=='stop'){
-  if(z<8&&!e.green){ded(25,'vượt quá vạch dừng');next()}
-  else if(S.v==0&&z<=22&&(b[3]!='warn'||S.hand)){if(!e.w&&b[2]&&S.sig!=b[2])ded(5,'không xi nhan');e.w+=dt;if(e.w>3){e.green=b[3]=='light';say(e.green?'Đèn xanh, đi tiếp.':'Đạt, đi tiếp.');if(!e.green)next()}}
-  if(e.green&&z<2){e.green=false;next()}}
- else{if(S.sig==1&&S.v>.5)e.right=true;
-  if(S.v==0&&!e.stop){e.stop=true;S.chk=false;xui()}
-  if(e.stop&&S.v==0&&(S.gear=='N'||S.gear=='P')&&S.hand&&S.chk){if(!e.right)ded(5,'thiếu xi nhan phải');return end(e.score>=80,'Hoàn thành 12 bài thi.')}}
- if(e.score<80)end(false,'Điểm dưới 80, dừng bài thi.');scoreUI()}
-function mark(){const e=S.ex;if(!e||e.done)return;const b=BAI[e.i],z=e.target-S.dist;if(z<8||z>130||!['turn','stop','meet'].includes(b[0]))return;
- const p=7/z,y=170+190*p,x=400+curve(S.dist+z*.7)*z*z*.09-S.x*462*p,box=(c,l,t,w,h)=>{g.fillStyle=c;g.fillRect(x+l*p,y-t*p,w*p,h*p)};
- if(b[0]=='meet'){box('#b3261e',-610,150,300,115);box('#b3261e',-570,235,220,90);box('#9fc4de',-550,218,180,60);box('#fff7b0',-590,125,55,28);box('#fff7b0',-385,125,55,28);box('#111',-595,40,60,40);box('#111',-385,40,60,40);return}
- box('#fff',-230,22,460,22);box('#555',335,300,16,300);
- if(b[3]=='light'){box('#111',300,430,90,140);g.fillStyle=e.green?'#2bff88':'#ff3b30';g.beginPath();g.arc(x+345*p,y-360*p,34*p,0,7);g.fill()}
- else{box('#1d5fd0',275,430,140,140);text(b[4],x+345*p,y-325*p,100*p)}}
-function check(dt){traffic();exam(dt);if(S.wm||S.wp%1){const n=S.wp+dt*(S.wm==2?1.5:.8);S.wp=!S.wm&&Math.floor(n)>Math.floor(S.wp)?0:n}
- const kmh=S.v*3.6;
- const lim=LIM[S.gear];let w='';
- if(S.on&&lim&&S.c<.3){if(kmh>lim[1])w='Quá tốc độ số '+S.gear+': lên số!';else if(kmh<lim[0])w='Số '+S.gear+' quá cao, máy ì: đạp côn, về số!'}
- if(w&&!S.warn)S.errs++;S.warn=w;
- S.low=w&&kmh<lim[0]?S.low+dt:0;
- if(S.low>3){S.on=false;S.low=0;S.stalls++;say('Chết máy vì đi số cao ở tốc độ quá thấp.',1)}
- if(S.gear=='R'&&S.v<0)S.rev-=S.v*dt;
- const ok=[S.on,S.gear==(S.auto?'D':'1')&&kmh>=10,S.gear==(S.auto?'D':'3')&&kmh>=40,S.on&&S.v==0,S.rev>=10][S.task];
- if(ok&&!S.ex){S.task++;S.rev=0;list();say(S.task==5?`Hoàn thành tất cả! Chết máy: ${S.stalls}, sai số: ${S.errs}.`:'Đạt! Tiếp theo: '+TASKS[S.task]+'.')}}
-const LIM={1:[0,20],2:[10,35],3:[25,55],4:[40,80],5:[55,180]};
-const curve=d=>Math.sin(d/90)*Math.max(0,Math.sin(d/41+1));
-function quad(c,p){g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.fill()}
-function text(t,x,y,s,c='#fff'){g.fillStyle=c;g.font=`800 ${s}px 'Be Vietnam Pro',sans-serif`;g.textAlign='center';g.fillText(t,x,y)}
-function gauge(x,y,val,max,label,show,red,n,div){
- const ang=v=>2.35+4.72*v/max,ring=(r,w,c,a=0,b=7)=>{g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.arc(x,y,r,a,b);g.stroke()};
- g.fillStyle='#070b0e';g.beginPath();g.arc(x,y,68,0,7);g.fill();ring(68,5,'#9aa7ae');ring(63,2,'#37444c');
- ring(57,3,'#38bdf8',2.35,ang(Math.min(val,max)));if(red)ring(57,3,'#ef4444',ang(red),7.07);
- for(let i=0;i<=n;i++){const v=max*i/n,c=Math.cos(ang(v)),s=Math.sin(ang(v));g.strokeStyle='#dbe5ea';g.lineWidth=2;g.beginPath();g.moveTo(x+c*49,y+s*49);g.lineTo(x+c*55,y+s*55);g.stroke();text(Math.round(v/div),x+c*39,y+s*39+3,9,'#b8c7cf')}
- const a=ang(Math.min(val,max));g.strokeStyle='#ff5a45';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*51,y+Math.sin(a)*51);g.stroke();
- g.fillStyle='#aab6bd';g.beginPath();g.arc(x,y,6,0,7);g.fill();text(show,x,y+36,18);text(label,x,y+52,9,'#9fb2bd')}
-function lamp(x,d,on,c){g.save();g.translate(x-11,319);g.scale(.92,.92);g.strokeStyle=on?c:'#34414a';g.lineWidth=2;g.lineJoin='round';g.shadowColor=c;g.shadowBlur=on?10:0;g.stroke(new Path2D(d));g.restore()}
-function cluster(){
- g.fillStyle='#10171c';g.strokeStyle='#56656e';g.lineWidth=3;g.beginPath();g.roundRect(60,308,680,132,55);g.fill();g.stroke();
- g.fillStyle='#05090c';g.beginPath();g.roundRect(278,346,244,80,12);g.fill();
- const kmh=Math.abs(S.v)*3.6,L=LIM[S.gear];
- gauge(150,375,S.rpm,7000,'x1000 vòng/phút',(S.rpm/1000).toFixed(1),6000,7,1000);
- gauge(650,375,kmh,180,'km/h',Math.round(kmh),0,6,1);
- lamp(304,'M3 10h3V7h4V5h6v2h-3l5 3V8h3v10h-3v-2l-3 4H9l-3-3H3z',!S.on,'#ffb020');
- lamp(336,'M2 11l5 2 3-3h6l6-1-6 9H7zM11 10V7M8 7h6',!S.on,'#ff4d42');
- lamp(368,'M3 8h18v11H3zM6 8V5h3v3M15 8V5h3v3M6 13h4M14 13h4M16 11v4',!S.on,'#ff4d42');
- lamp(400,'M12 4a8 8 0 1 0 .1 0M10 16V8h3a2.5 2.5 0 0 1 0 5h-3M3 5q-4 7 0 14M21 5q4 7 0 14',S.hand,'#ff4d42');
- lamp(432,'M12 3l8 9h-4v9H8v-9H4z',S.warn&&L&&kmh>L[1],'#4dffa8');
- lamp(464,'M12 21l8-9h-4V3H8v9H4z',S.warn&&L&&kmh<L[0],'#ffb020');
- lamp(496,'M7 3L3 21M17 3l4 18M12 4v3M12 11v3M12 18v3',Math.abs(S.x)>.55,'#ffb020');
- lamp(528,'M10 5c-8 0-8 14 0 14zM14 7h8M14 12h8M14 17h8',S.light,S.light==2?'#4da3ff':'#4dffa8');
- const bl=Math.floor(Date.now()/400)&1;
- lamp(232,'M3 12l9-8v5h9v6h-9v5z',(S.sig==-1||S.hazard)&&bl,'#4dffa8');lamp(568,'M21 12l-9-8v5H3v6h9v5z',(S.sig==1||S.hazard)&&bl,'#4dffa8');
- lamp(272,'M12 3a2.5 2.5 0 1 0 .1 0M7 21v-9q5-4 10 0v9M7 11l10 10',!S.belt,'#ff4d42');
- text(S.gear,400,386,36);text(S.on?'Máy nổ':'Máy tắt',325,380,12,S.on?'#68dca5':'#ff7b6e');text('Lỗi: '+S.errs,475,380,12);
- text(L?`Số ${S.gear}: ${L[0]}–${L[1]} km/h`:'',400,415,13,S.warn?'#ff7b6e':'#68dca5')}
-const icon=(d,c)=>`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-function autoShift(n){n={1:'P',2:'R',3:'N',4:'D',6:'R'}[n]||n;if(!'PRND'.includes(n)||n==S.gear)return;
- if(S.gear=='P'&&S.b<.5)return say('Đạp phanh (W) rồi mới rời số P.',1);
- if((n=='P'||n=='R')&&Math.abs(S.v)>.5||n=='D'&&S.v<-.5)return say('Dừng xe hẳn rồi mới chuyển sang '+n+'.',1);
- S.gear=n;S.ag=1;gearUI();say('Cần số ở '+n+'.')}
-function autoDrive(dt){if(!S.on)return 0;const kmh=Math.abs(S.v)*3.6;
- if(S.ag<4&&kmh>S.ag*18+S.t*14)S.ag++;else if(S.ag>1&&kmh<(S.ag-1)*18+S.t*8-5)S.ag--;
- const r=S.gear=='D'?RATIO[S.ag]:S.gear=='R'?-3.21:0,wr=Math.abs(S.v)/1.885*60*Math.abs(r)*4.06;
- const goal=Math.min(6200,r?Math.max(750+S.t*1600,wr):750+S.t*4500);S.ar+=(goal-S.ar)*Math.min(1,dt*4);S.rpm=S.ar;
- if(!r||r<0&&S.v<-7)return 0;
- return Math.sign(r)*(S.t*130*Math.abs(r)*4.06/.3+Math.max(0,700-Math.abs(S.v)*300))}
-function modeUI(){$('mode').textContent=AUTO?'Hộp số: tự động':'Hộp số: sàn';$('gears').style.display=AUTO?'none':'';$('asel').style.display=AUTO?'flex':'none';document.querySelector('.ped[data-k=clutch]').style.display=AUTO?'none':''}
-$('mode').onclick=()=>{AUTO=!AUTO;reset();say(AUTO?'Số tự động: đề máy, đạp phanh, chọn D.':'Số sàn.')};
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>shift(b.dataset.a));
-function env(){modeUI();const lens='M10 5c-8 0-8 14 0 14z',L=S.light,W=S.wm;
- $('lt').innerHTML=icon(lens+['','M14 8l7 3M14 12l7 3M14 16l7 3','M14 7h8M14 12h8M14 17h8'][L],['currentColor','#17a864','#2f80ed'][L])+['Tắt','Cốt','Pha'][L]+' (L)';
- $('wi').innerHTML=icon('M2 9q10-9 20 0l-6 9q-4-2-8 0zM12 19L7 7',W?'#2f80ed':'currentColor')+['Tắt','Chậm','Nhanh'][W]+' (G)';
- xui();$('lt').title='Đèn pha / cốt';$('wi').title='Gạt nước';
- $('nt').innerHTML=`<span>${S.night?'🌙':'☀️'}</span>${S.night?'Trời tối':'Trời sáng'}`;$('rn').innerHTML=`<span>${S.rain?'🌧️':'⛅'}</span>${S.rain?'Đang mưa':'Không mưa'}`}
-$('lt').onclick=()=>{S.light=(S.light+1)%3;env()};$('wi').onclick=()=>{S.wm=(S.wm+1)%3;env()};
-$('flash').onpointerdown=e=>{e.preventDefault();S.flash=true;$('flash').classList.add('on');$('flash').setPointerCapture(e.pointerId)};$('flash').onpointerup=$('flash').onpointercancel=$('flash').onlostpointercapture=()=>{S.flash=false;$('flash').classList.remove('on')};
-$('nt').onclick=()=>{S.night=!S.night;env()};$('rn').onclick=()=>{S.rain=!S.rain;env()};
-let drops=[];
-function weather(){
- if(S.night){const c=S.light==2?[400,215,100,480,.05,.82]:S.light==1?[390,285,50,270,.12,.9]:[400,250,0,400,.9,.94],r=g.createRadialGradient(c[0],c[1],c[2],c[0],c[1],c[3]);r.addColorStop(0,`rgba(3,8,20,${c[4]})`);r.addColorStop(1,`rgba(3,8,20,${c[5]})`);g.fillStyle=r;g.fillRect(0,0,800,350)}
- if(S.rain){g.fillStyle='rgba(90,105,120,.25)';g.fillRect(0,0,800,350);g.strokeStyle='#cfe3f088';g.lineWidth=1;g.beginPath();for(let i=0;i<70;i++){const x=Math.random()*800,y=Math.random()*300;g.moveTo(x,y);g.lineTo(x-4,y+18)}g.stroke();
-  if(drops.length<320)for(let i=0;i<2;i++)drops.push([Math.random()*800,Math.random()*300,2+Math.random()*4])}
- else drops.splice(0,2);
- const a=Math.PI+.06+1.9*(1-Math.cos(S.wp*2*Math.PI))/2,P=[[240,322],[530,322]];
- if(S.wm||S.wp%1){const lo=Math.min(a,S.wa)-.05,hi=Math.max(a,S.wa)+.05;drops=drops.filter(([x,y])=>!P.some(([px,py])=>{const d=Math.hypot(x-px,y-py),t=Math.atan2(y-py,x-px)+2*Math.PI;return d>40&&d<245&&t>lo&&t<hi}))}
- S.wa=a;
- g.fillStyle='#e4f3ff66';for(const[x,y,r]of drops){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- for(const[px,py]of P){const c=Math.cos(a),s=Math.sin(a);g.strokeStyle='#0b0f12';g.lineWidth=4;g.beginPath();g.moveTo(px,py);g.lineTo(px+c*150,py+s*150);g.stroke();g.lineWidth=9;g.beginPath();g.moveTo(px+c*50,py+s*50);g.lineTo(px+c*240,py+s*240);g.stroke()}}
-function rearview(){
- const mirror=(x,y,w,h,side)=>{
-  g.save();g.shadowColor='#0009';g.shadowBlur=8;g.fillStyle='#151c21';g.beginPath();g.roundRect(x,y,w,h,9);g.fill();g.shadowBlur=0;
-  g.beginPath();g.roundRect(x+4,y+4,w-8,h-8,6);g.clip();
-  const sky=g.createLinearGradient(0,y+4,0,y+h-4);sky.addColorStop(0,'#75afd0');sky.addColorStop(.55,'#d0e2df');sky.addColorStop(.56,'#596c51');sky.addColorStop(1,'#303a3d');g.fillStyle=sky;g.fillRect(x+4,y+4,w-8,h-8);
-  g.fillStyle='#363e43';g.beginPath();if(side<0){g.moveTo(x+w*.43,y+13);g.lineTo(x+w*.58,y+13);g.lineTo(x+w-7,y+h-4);g.lineTo(x+8,y+h-4)}else{g.moveTo(x+w*.42,y+13);g.lineTo(x+w*.57,y+13);g.lineTo(x+w-8,y+h-4);g.lineTo(x+7,y+h-4)}g.closePath();g.fill();
-  g.strokeStyle='#f4e8a5';g.lineWidth=1;g.beginPath();g.moveTo(x+w*.5,y+14);g.lineTo(x+w*.5,y+h-5);g.stroke();
-  g.restore();g.strokeStyle='#6e7b82';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,9);g.stroke();
- };
- mirror(338,8,124,38,0);g.fillStyle='#252d32';g.beginPath();g.roundRect(387,45,26,6,3);g.fill();g.fillRect(398,50,4,9);g.fillRect(386,58,28,4);
-}
-function draw(){
- $('start').classList.toggle('live',S.on);
- for(const[k,p,h]of[['clutch',S.c,44],['brake',S.b,44],['gas',S.t,20]]){const b=document.querySelector(`.ped[data-k=${k}]`);b.children[0].style.height=h+p*18+'px';b.children[1].style.transform=`perspective(160px) rotateX(${p*28}deg)`}
- const sky=g.createLinearGradient(0,0,0,170);sky.addColorStop(0,'#5d9fd0');sky.addColorStop(1,'#d5e9ef');
- g.fillStyle=sky;g.fillRect(0,0,800,170);g.fillStyle='#5c8a4c';g.fillRect(0,170,800,180);
- let prev=null;
- for(let i=60;i>=1;i--){const z=i*2-(((S.dist%2)+2)%2)+1,p=7/z,
-   bend=curve(S.dist+z*.7)*z*z*.09,
-   cx=400+bend-(S.x+.5)*330*p*1.4,y=170+190*p,w=340*p*1.4,cur=[cx,y,w];
-  if(prev){const[px,py,pw]=prev,band=Math.floor((S.dist+z)/4)&1;
-   quad(band?'#4b5258':'#50575d',[[px-pw,py],[px+pw,py],[cx+w,y],[cx-w,y]]);
-   for(const s of[-1,1])quad('#eee',[[px+s*pw,py],[px+s*pw*.95,py],[cx+s*w*.95,y],[cx+s*w,y]]);
-   if(band)quad('#f2c230',[[px-pw*.015,py],[px+pw*.015,py],[cx+w*.015,y],[cx-w*.015,y]]);
-   if(Math.floor((S.dist+z)/2)%12==0){const h=900*p/4;g.fillStyle='#2f5b34';g.beginPath();g.arc(cx+w*1.5,y-h,h*.6,0,7);g.arc(cx-w*1.5,y-h,h*.6,0,7);g.fill()}}
-  prev=cur}
- obstacles();
- weather();
- rearview();
- if(S.flash||S.light){g.save();g.globalCompositeOperation='screen';const glow=g.createRadialGradient(400,185,5,400,185,S.flash?390:300);glow.addColorStop(0,S.flash?'#fff9d880':'#fff2a033');glow.addColorStop(1,'#fff2a000');g.fillStyle=glow;g.fillRect(0,0,800,350);g.restore()}
- quad('#a9b4bc',[[130,330],[220,300],[580,300],[670,330]]);
- quad('#202a31',[[0,325],[200,305],[600,305],[800,325],[800,500],[0,500]]);
- quad('#11181d',[[0,0],[70,0],[0,250]]);quad('#11181d',[[800,0],[730,0],[800,250]]);
- cluster();
- g.save();g.translate(400,430);g.rotate(S.steer*1.8);g.strokeStyle='#080c0f';g.lineWidth=14;g.beginPath();g.arc(0,0,62,0,7);g.stroke();
- g.lineWidth=11;g.beginPath();g.moveTo(-58,0);g.lineTo(58,0);g.moveTo(0,0);g.lineTo(0,57);g.stroke();
- g.fillStyle='#303c45';g.beginPath();g.ellipse(0,3,27,20,0,0,7);g.fill();g.restore();
- if(S.c<.7&&S.c>.3)text('Côn đang ở điểm bám',400,62,15,'#7a3b00');
- if(S.warn)text(S.warn,400,85,19,'#a31209');
- if(S.ex){g.fillStyle='#0b151cdd';g.fillRect(100,274,600,28);text(S.ex.cmd+(S.ex.done?'':'  ('+S.ex.score+' điểm)'),400,293,14,'#ffe27a')}
- if(S.msg){g.font="800 18px 'Be Vietnam Pro',sans-serif";const w=Math.min(760,g.measureText(S.msg).width+36);g.fillStyle=S.bad?'#c4271cee':'#0b151ccc';g.beginPath();g.roundRect(400-w/2,103,w,42,12);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(S.msg,400,130,w-24)}
- g.fillStyle='#0b151ccc';g.beginPath();g.roundRect(16,458,146,24,6);g.fill();g.font="600 10px 'Be Vietnam Pro',sans-serif";g.textAlign='left';g.fillStyle='#d5dde1';g.fillText('Bản quyền: Minh Hiếu',24,474);
- if(Math.abs(S.x)>.55)text(S.x>0?'Lệch phải làn':'Đang lấn làn trái',400,55,18,'#a31209')}
-let last=0,acc=0;
-function loop(t){acc+=Math.min(.1,(t-last)/1000||0);last=t;
- while(acc>1/120){step(1/120);acc-=1/120}
- draw();
- if(actx){osc.frequency.value=Math.max(1,S.rpm/30);vol.gain.value=S.rpm>100?.08+S.t*.08:0}
- requestAnimationFrame(loop)}
-reset();startSound();requestAnimationFrame(loop);
-</script>
+<body class="bg-ambient text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 pt-3.5 pb-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/25">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              Ôn thi 120 Tình huống Mô phỏng
+            </h1>
+            <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+              Phụ lục I – Thông tư 17/2026/TT-BXD · Lộ trình 3 Ngày
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Right: Quick Progress + Theme Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Compact Progress Pills (Desktop) -->
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold">
+            <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="hdrMastered">0</span> thuộc
+            </span>
+            <span class="text-slate-300 dark:text-slate-600">·</span>
+            <span class="flex items-center gap-1 text-amber-600 dark:text-amber-400">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="hdrReview">0</span> ôn lại
+            </span>
+            <span class="text-slate-300 dark:text-slate-600">·</span>
+            <span class="text-slate-600 dark:text-slate-300">120 câu</span>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggle" type="button" aria-label="Chuyển giao diện sáng tối"
+            class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-300 transition">
+            <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Pill Bar -->
+      <nav class="mt-3 flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-tab="home" class="nav-btn tab-active flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Lộ trình 3 ngày
+        </button>
+        <button data-tab="quiz" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Trắc nghiệm (A/B/C/D)
+        </button>
+        <button data-tab="flashcard" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Flashcard 4 ý
+        </button>
+        <button data-tab="exam" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          Thi thử 10 câu
+        </button>
+        <button data-tab="lookup" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          Tra cứu nhanh
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: LỘ TRÌNH 3 NGÀY ==================== -->
+    <section id="tab-home" class="space-y-6">
+      <!-- Hero Summary Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white p-6 sm:p-8 shadow-xl shadow-blue-600/20">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+              Thang điểm 0,25đ / ý · 10 câu / đề thi
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Chinh phục 120 tình huống trong 3 ngày
+            </h2>
+            <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
+              Học nhanh theo 4 ý chấm điểm: <strong>Tên tình huống</strong>, <strong>Dấu hiệu gián tiếp</strong>, <strong>Dấu hiệu trực tiếp</strong> và <strong>Phương án xử lý</strong>.
+            </p>
+          </div>
+
+          <!-- Ring Progress Widget -->
+          <div class="flex items-center gap-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 shrink-0">
+            <div class="relative w-20 h-20">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="8"/>
+                <circle id="overallRing" cx="40" cy="40" r="34" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round"
+                  stroke-dasharray="213.6" stroke-dashoffset="213.6" class="transition-all duration-700"/>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span id="overallPercent" class="text-lg font-extrabold">0%</span>
+              </div>
+            </div>
+            <div class="space-y-1 text-sm">
+              <div class="font-bold text-white"><span id="statMastered">0</span> / 120 đã thuộc</div>
+              <div class="text-amber-200 font-medium"><span id="statReview">0</span> câu cần ôn lại</div>
+              <div class="text-blue-200 text-xs">Còn lại: <span id="statRemaining">120</span> câu</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Day Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Day 1 -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 card-elevated flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800">
+                NGÀY 1 · STT 1–40
+              </span>
+              <span id="day1Badge" class="text-xs font-bold text-slate-500 dark:text-slate-400">0/40</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Khuất tầm nhìn & Người yếu thế</h3>
+            <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 space-y-1.5 mb-5">
+              <li class="flex items-start gap-2"><span class="text-blue-500 font-bold">•</span> Người đi bộ sau xe tải, xe buýt, dải phân cách</li>
+              <li class="flex items-start gap-2"><span class="text-blue-500 font-bold">•</span> Trẻ em, xe đạp, xe máy từ ngõ nhỏ lao ra</li>
+              <li class="flex items-start gap-2"><span class="text-blue-500 font-bold">•</span> Xe mở cửa ven đường, đường trơn & ổ gà</li>
+            </ul>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+              <div id="day1Bar" class="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="startDayQuiz(1)" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+              Trắc nghiệm
+            </button>
+            <button onclick="startDayStudy(1)" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition">
+              Flashcard
+            </button>
+          </div>
+        </div>
+
+        <!-- Day 2 -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 card-elevated flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800">
+                NGÀY 2 · STT 41–80
+              </span>
+              <span id="day2Badge" class="text-xs font-bold text-slate-500 dark:text-slate-400">0/40</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Chuyển làn, Vượt xe & Thời tiết</h3>
+            <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 space-y-1.5 mb-5">
+              <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">•</span> Xe vượt ẩu, cắt đầu, lùi trên cao tốc</li>
+              <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">•</span> Xe cứu thương, công trường, đường đèo núi</li>
+              <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">•</span> Đường cong ban đêm, sương mù dày đặc</li>
+            </ul>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+              <div id="day2Bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="startDayQuiz(2)" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+              Trắc nghiệm
+            </button>
+            <button onclick="startDayStudy(2)" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition">
+              Flashcard
+            </button>
+          </div>
+        </div>
+
+        <!-- Day 3 -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 card-elevated flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800">
+                NGÀY 3 · STT 81–120
+              </span>
+              <span id="day3Badge" class="text-xs font-bold text-slate-500 dark:text-slate-400">0/40</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Tổng hợp & Luyện đề phản xạ</h3>
+            <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 space-y-1.5 mb-5">
+              <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span> Chuỗi mẫu “Xe phía trước…” lặp quy luật dễ nhớ</li>
+              <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span> Xe taxi/công nghệ dừng đột ngột, quay đầu</li>
+              <li class="flex items-start gap-2"><span class="text-emerald-500 font-bold">•</span> Ôn câu sai & thi thử ngẫu nhiên 10 câu</li>
+            </ul>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+              <div id="day3Bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="startDayQuiz(3)" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+              Trắc nghiệm
+            </button>
+            <button onclick="startDayStudy(3)" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition">
+              Flashcard
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/90 dark:border-slate-800 card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white">Luyện nhanh theo điểm yếu</h4>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Mọi câu bạn làm sai trong Trắc nghiệm sẽ tự động được thêm vào danh sách Cần ôn lại.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="startReviewQuiz()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+            Ôn câu cần ôn lại (<span id="quickReviewCount">0</span>)
+          </button>
+          <button onclick="switchTab('exam'); generateExam();" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white text-xs sm:text-sm font-bold transition">
+            Thi thử 10 câu
+          </button>
+          <button onclick="openResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs sm:text-sm font-semibold transition">
+            Đặt lại tiến độ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRẮC NGHIỆM (A/B/C/D) ==================== -->
+    <section id="tab-quiz" class="hidden space-y-5">
+      <!-- Setup Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/90 dark:border-slate-800 card-elevated space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Trắc nghiệm Tình huống (A / B / C / D)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Đáp án gây nhiễu được bốc ngẫu nhiên từ các đáp án khác nhau thực tế trong đề cương 120 tình huống.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-3 py-1.5 rounded-full border border-blue-200/60 dark:border-blue-800 self-start sm:self-auto">
+            ⌨️ 1–4 / A–D chọn · Enter tiếp
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="quizScope" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Phạm vi</label>
+            <select id="quizScope" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">Tất cả (STT 1–120)</option>
+              <option value="1">Ngày 1 (STT 1–40)</option>
+              <option value="2">Ngày 2 (STT 41–80)</option>
+              <option value="3">Ngày 3 (STT 81–120)</option>
+              <option value="review">Câu cần ôn lại</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="quizCount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Số lượng</label>
+            <select id="quizCount" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="10">10 tình huống</option>
+              <option value="20">20 tình huống</option>
+              <option value="all">Toàn bộ phạm vi</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="quizMode" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Dạng câu hỏi</label>
+            <select id="quizMode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="mixed">Hỗn hợp (ngẫu nhiên 1/4 ý)</option>
+              <option value="indirect">Dấu hiệu gián tiếp</option>
+              <option value="direct">Dấu hiệu trực tiếp</option>
+              <option value="action">Phương án xử lý</option>
+              <option value="title">Nhận diện tên tình huống</option>
+              <option value="all4">Đủ 4 ý / tình huống (×0,25đ)</option>
+            </select>
+          </div>
+
+          <div class="flex items-end">
+            <button type="button" onclick="startQuiz()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition shadow-md shadow-blue-500/20">
+              Tạo đề / Bắt đầu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="quizEmptyState" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800 card-elevated">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-2xl">📭</div>
+        <h3 class="text-lg font-extrabold mb-1">Chưa có câu nào trong "Cần ôn lại"</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Hãy luyện từ toàn bộ 120 câu hoặc theo Ngày 1/2/3 để bắt đầu.</p>
+        <button type="button" onclick="document.getElementById('quizScope').value='all'; startQuiz();" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold shadow-sm">
+          Luyện ngay 10 câu ngẫu nhiên
+        </button>
+      </div>
+
+      <!-- Active Quiz Area -->
+      <div id="quizActiveArea" class="hidden max-w-3xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-sm font-semibold">
+          <span id="quizProgressText" class="text-slate-600 dark:text-slate-300">Câu 1 / 10</span>
+          <div class="flex items-center gap-3 text-xs sm:text-sm">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-bold">Đúng: <span id="quizLiveCorrect">0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-bold">Sai: <span id="quizLiveWrong">0</span></span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 card-elevated space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="quizBadgeStt" class="px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs">STT 1</span>
+              <span id="quizBadgeType" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-200/60 dark:border-indigo-800">
+                Dấu hiệu gián tiếp
+              </span>
+              <span id="quizBadgeSub" class="hidden px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-bold text-xs">
+                Ý 1/4 (0,25đ)
+              </span>
+            </div>
+            <button id="quizBookmarkBtn" type="button" onclick="toggleQuizReviewFlag()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-900/40 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">
+              ☆ Cần ôn lại
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            <p id="quizPromptLabel" class="text-xs font-bold uppercase tracking-wider text-slate-400">Chọn đáp án đúng nhất theo đề cương</p>
+            <h3 id="quizPromptText" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug"></h3>
+            <div id="quizPromptContext" class="hidden rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4 text-sm space-y-2 border border-slate-200/80 dark:border-slate-700"></div>
+          </div>
+
+          <div id="quizOptionsWrap" class="grid grid-cols-1 gap-3"></div>
+
+          <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border space-y-3 animate-fade-slide">
+            <div id="quizFeedbackTitle" class="font-extrabold text-base flex items-center gap-2"></div>
+            <div class="rounded-xl bg-white/95 dark:bg-slate-900/85 p-4 text-xs sm:text-sm space-y-2 border border-slate-200/80 dark:border-slate-700/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chi tiết đầy đủ tình huống (4 ý)</div>
+              <div><strong class="text-blue-700 dark:text-blue-400">Tên:</strong> <span id="quizDetailTitle"></span></div>
+              <div><strong class="text-amber-700 dark:text-amber-400">Gián tiếp:</strong> <span id="quizDetailIndirect"></span></div>
+              <div><strong class="text-rose-700 dark:text-rose-400">Trực tiếp:</strong> <span id="quizDetailDirect"></span></div>
+              <div><strong class="text-emerald-700 dark:text-emerald-400">Xử lý:</strong> <span id="quizDetailAction"></span></div>
+            </div>
+            <div class="flex justify-end">
+              <button id="quizNextBtn" type="button" onclick="nextQuizQuestion()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition shadow-md">
+                Câu tiếp theo →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary -->
+      <div id="quizResultArea" class="hidden max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 card-elevated space-y-6">
+        <div class="text-center space-y-2">
+          <div id="quizResEmoji" class="text-5xl">🏆</div>
+          <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Hoàn thành bài trắc nghiệm!</h3>
+          <div class="text-4xl font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <span id="quizResScore">0</span><span class="text-lg font-semibold text-slate-400"> / <span id="quizResTotal">10</span> điểm</span>
+          </div>
+          <p id="quizResPercent" class="text-sm font-semibold text-slate-500 dark:text-slate-400"></p>
+        </div>
+
+        <div id="quizWrongSummary" class="space-y-3"></div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button id="quizRetryWrongBtn" type="button" onclick="retryWrongQuiz()" class="hidden px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition shadow-sm">
+            Làm lại các câu sai
+          </button>
+          <button type="button" onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition shadow-md">
+            Làm đề mới
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FLASHCARD 4 Ý ==================== -->
+    <section id="tab-flashcard" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 card-elevated flex flex-col md:flex-row gap-3 md:items-center justify-between">
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="fcDayFilter" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">Tất cả (120 câu)</option>
+            <option value="1">Ngày 1 (1–40)</option>
+            <option value="2">Ngày 2 (41–80)</option>
+            <option value="3">Ngày 3 (81–120)</option>
+          </select>
+          <select id="fcStatusFilter" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">Mọi trạng thái</option>
+            <option value="unlearned">Chưa học</option>
+            <option value="review">Cần ôn lại</option>
+            <option value="mastered">Đã thuộc</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+            <input id="fcHideTitleToggle" type="checkbox" class="w-4 h-4 rounded accent-blue-600">
+            Ẩn tên để tự nhớ
+          </label>
+          <span id="fcCounter" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-extrabold text-slate-600 dark:text-slate-300">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="fcEmpty" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800 card-elevated">
+        <div class="text-4xl mb-3">✨</div>
+        <h3 class="text-lg font-extrabold mb-1">Không có thẻ nào khớp bộ lọc</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Hãy đổi bộ lọc ngày hoặc trạng thái để tiếp tục học.</p>
+      </div>
+
+      <!-- Card Area -->
+      <div id="fcArea" class="max-w-3xl mx-auto space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 card-elevated space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="fcSttBadge" class="px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs">STT 1</span>
+            <span id="fcStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Chưa học</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            <!-- 1. Name -->
+            <button type="button" onclick="toggleFcPart('title')" class="text-left p-4 rounded-2xl border-2 border-blue-200/70 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/20 hover:border-blue-400 transition">
+              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">
+                <span>1. Tên tình huống</span>
+                <span>0,25 điểm</span>
+              </div>
+              <div id="fcPartTitle" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white"></div>
+            </button>
+
+            <!-- 2. Indirect -->
+            <button type="button" onclick="toggleFcPart('indirect')" class="text-left p-4 rounded-2xl border-2 border-amber-200/70 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 hover:border-amber-400 transition">
+              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
+                <span>2. Dấu hiệu nhận biết gián tiếp</span>
+                <span>0,25 điểm</span>
+              </div>
+              <div id="fcPartIndirect" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100"></div>
+            </button>
+
+            <!-- 3. Direct -->
+            <button type="button" onclick="toggleFcPart('direct')" class="text-left p-4 rounded-2xl border-2 border-rose-200/70 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 hover:border-rose-400 transition">
+              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1">
+                <span>3. Dấu hiệu nhận biết trực tiếp</span>
+                <span>0,25 điểm</span>
+              </div>
+              <div id="fcPartDirect" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100"></div>
+            </button>
+
+            <!-- 4. Action -->
+            <button type="button" onclick="toggleFcPart('action')" class="text-left p-4 rounded-2xl border-2 border-emerald-200/70 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 hover:border-emerald-400 transition">
+              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+                <span>4. Gợi ý phương án xử lý</span>
+                <span>0,25 điểm</span>
+              </div>
+              <div id="fcPartAction" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100"></div>
+            </button>
+          </div>
+
+          <!-- Action Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div class="flex gap-2">
+              <button type="button" onclick="prevCard()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-bold transition">← Trước</button>
+              <button type="button" onclick="revealAllParts()" class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-sm font-bold transition">Hiện cả 4 ý</button>
+              <button type="button" onclick="nextCard()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-bold transition">Sau →</button>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="markCard('review')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition">Cần ôn lại</button>
+              <button type="button" onclick="markCard('mastered')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Đã thuộc ✓</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: THI THỬ 10 CÂU ==================== -->
+    <section id="tab-exam" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/90 dark:border-slate-800 card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Thi thử 10 Tình huống (Tự chấm điểm)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Cấu trúc giống đề thi thật: 10 câu ngẫu nhiên × 1,0 điểm = 10 điểm tối đa. Tự đánh dấu từng ý 0,25đ bạn trả lời đúng.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-800 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Điểm hiện tại</div>
+            <div class="text-xl font-extrabold text-blue-700 dark:text-blue-300"><span id="examTotalScore">0.00</span> / 10</div>
+          </div>
+          <button type="button" onclick="generateExam()" class="px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white text-sm font-bold transition shadow-md">
+            Đề mới
+          </button>
+        </div>
+      </div>
+
+      <div id="examList" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: TRA CỨU NHANH ==================== -->
+    <section id="tab-lookup" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 card-elevated flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="lookupSearch" type="text" placeholder="Tìm theo STT, tên tình huống hoặc từ khóa (vd: xe buýt, sương mù, mở cửa)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <select id="lookupDay" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="all">Tất cả (120)</option>
+          <option value="1">Ngày 1 (1–40)</option>
+          <option value="2">Ngày 2 (41–80)</option>
+          <option value="3">Ngày 3 (81–120)</option>
+        </select>
+      </div>
+
+      <div id="lookupResults" class="grid grid-cols-1 gap-3"></div>
+    </section>
+  </main>
+
+  <!-- ==================== RESET MODAL ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đặt lại toàn bộ tiến độ?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400">Tất cả trạng thái <strong>Đã thuộc</strong> và <strong>Cần ôn lại</strong> sẽ bị xóa khỏi trình duyệt.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Hủy</button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Xóa tiến độ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DỮ LIỆU 120 TÌNH HUỐNG MÔ PHỎNG (PHỤ LỤC I - THÔNG TƯ 17/2026/TT-BXD)
+    // Format: [id, name, indirect, direct, action]
+    // =========================================================================
+    const RAW_DATA = [
+      [1,"Người đi bộ sau xe tải","Xe tải lớn phía trước che khuất hoàn toàn tầm nhìn bên phải","Người đi bộ bất ngờ bước ra từ sau xe tải","Chủ động rà phanh trước khi vượt qua điểm khuất, hạ tốc độ sâu, giữ khoảng cách an toàn và ưu tiên nhường đường"],
+      [2,"Người đi bộ qua dải phân cách","Khu vực có dải phân cách, thường có người băng qua không đúng nơi","Người đi bộ bước xuống phần đường xe chạy","Giảm tốc từ sớm, quan sát hướng di chuyển của người đi bộ và dừng lại nếu họ tiếp tục sang đường"],
+      [3,"Xe buýt dừng phía trước","Xe buýt đang dừng đón trả khách tại điểm","Xe phía trước phanh lại hoặc người có thể bước ra từ đầu xe buýt","Giữ khoảng cách rộng hơn bình thường, giảm tốc và quan sát hai bên đầu xe buýt để phòng người đi bộ"],
+      [4,"Xe con từ đường nhánh đi ra","Xuất hiện giao lộ hoặc đường nhánh nhỏ bên phải","Đầu xe con nhô ra, có xu hướng nhập vào đường chính","Nhả ga sớm, rà phanh nhẹ và sẵn sàng dừng nếu xe kia tiếp tục tiến ra"],
+      [5,"Xe máy chuyển làn","Xe máy đi sát vạch phân làn, không giữ hướng ổn định","Xe máy bất ngờ đánh lái sang làn của bạn","Chủ động giảm tốc, giữ khoảng cách lệch sang phía an toàn để tránh va chạm"],
+      [6,"Xe buýt vượt","Xe buýt phía sau tăng tốc, áp sát","Xe buýt lấn sang làn của bạn để vượt","Giảm tốc nhẹ để tạo khoảng trống, giữ hướng lái ổn định và quan sát gương"],
+      [7,"Người đi bộ phía trước","Khu vực đông dân cư, gần vạch qua đường","Xe phía trước phanh lại hoặc có người chuẩn bị sang đường","Hạ tốc độ, giữ khoảng cách và chuẩn bị dừng hẳn nếu người đi bộ bước ra"],
+      [8,"Xe đạp từ đường nhánh","Có lối nhỏ hoặc ngõ khuất bên đường","Xe đạp bất ngờ lao ra từ bên hông","Quan sát hai bên liên tục, giảm tốc sâu và giữ khoảng cách phòng va chạm ngang"],
+      [9,"Xe con vượt phía trước","Xe phía trước chạy không ổn định, có xu hướng tăng tốc","Xe đó lấn sang làn đối diện để vượt","Không tăng tốc theo, giảm ga và giữ khoảng cách để tránh tình huống dồn xe"],
+      [10,"Xe con bên trái đi ra","Có giao cắt bên trái nhưng tầm nhìn hạn chế","Xe con tiến ra và có thể cắt ngang đầu xe bạn","Giảm tốc chủ động, giữ chân phanh và sẵn sàng dừng nếu xe kia không nhường"],
+      [11,"Xe bê tông lấn làn","Xe tải lớn chiếm nhiều diện tích mặt đường","Xe bê tông lấn sang phần đường của bạn","Giảm tốc và ép xe về phía an toàn (bên phải), tránh đi song song"],
+      [12,"Xe con rẽ trái","Xe phía trước bật xi nhan trái","Xe bắt đầu đánh lái qua hướng trái","Giữ khoảng cách lớn hơn, giảm tốc để tránh bị cắt đầu"],
+      [13,"Xe đạp sang đường","Có người đi xe đạp gần mép đường","Xe đạp bắt đầu đi xuống lòng đường","Giảm tốc sớm, không bấm còi gấp, giữ khoảng cách để họ sang hết"],
+      [14,"Đường hẹp có xe đối diện","Đường hẹp, không đủ cho 2 xe tránh nhau dễ dàng","Xe đối diện tiến vào đoạn hẹp cùng lúc","Giảm tốc về mức an toàn, chủ động nhường nếu cần để tránh xung đột"],
+      [15,"Xe tải phanh gấp","Xe tải phía trước ở khoảng cách gần","Đèn phanh bật sáng đột ngột","Đạp phanh dứt khoát nhưng êm, giữ khoảng cách để tránh va chạm liên hoàn"],
+      [16,"Xe từ nhánh trái đi ra","Có giao lộ bên trái, tầm nhìn bị che","Xe từ bên trái tiến gần ra đường chính","Giảm tốc, quan sát sâu vào giao lộ và sẵn sàng dừng"],
+      [17,"Xe buýt vượt sai","Xe buýt phía sau tăng tốc bất thường","Xe buýt lấn làn vượt trong điều kiện không an toàn","Giảm tốc để tránh đối đầu, giữ hướng xe ổn định"],
+      [18,"Xe mở cửa ven đường","Có xe đỗ sát lề phải","Cửa xe bất ngờ mở ra","Giữ khoảng cách rộng với xe đỗ, giảm tốc khi đi sát"],
+      [19,"Xe mở cửa phía ngược chiều","Xe đỗ bên kia đường, có dấu hiệu hoạt động","Ánh đèn hoặc chuyển động bất thường từ xe đó","Quan sát cả hai phía, giảm tốc đề phòng cửa mở hoặc người băng qua"],
+      [20,"Xe mở cửa trong khu đông","Nhiều xe đỗ hai bên đường","Một xe mở cửa đột ngột","Đi chậm đều, giữ khoảng cách hai bên và sẵn sàng phanh"],
+      [21,"Xe phía trước lùi","Xe phía trước dừng lâu bất thường","Đèn lùi bật và xe bắt đầu di chuyển ngược","Dừng lại ở khoảng cách an toàn, không áp sát"],
+      [22,"Xe 16 chỗ từ nhánh","Có xe lớn chờ tại giao lộ","Xe bắt đầu tiến ra chiếm làn","Giảm tốc sớm vì xe lớn khó quan sát, sẵn sàng nhường"],
+      [23,"Xe tải dừng che khuất","Xe tải dừng giữa đường gây khuất tầm nhìn","Xe khác lấn làn để tránh","Không vượt ngay, giảm tốc và quan sát trước khi di chuyển tiếp"],
+      [24,"Xe môi trường dừng","Xe chuyên dụng hoạt động trên đường","Xe phía sau phải chuyển làn","Giảm tốc và giữ khoảng cách để tránh va chạm bất ngờ"],
+      [25,"Xe buýt xin đường","Xe buýt bật tín hiệu xin chuyển làn","Xe bắt đầu di chuyển sang làn bạn","Chủ động giảm tốc để tạo khoảng trống an toàn"],
+      [26,"Đường đang thi công","Có biển báo công trường từ xa","Xuất hiện vật cản hoặc công nhân làm việc","Giảm tốc sâu, đi đúng làn tạm và chú ý người điều tiết"],
+      [27,"Đèn đỏ chuyển xanh","Đang dừng tại giao lộ","Đèn tín hiệu chuyển sang xanh","Không đi ngay, quan sát hai bên rồi mới tăng tốc theo đúng quy định"],
+      [28,"Đường trơn trượt","Có biển cảnh báo, mặt đường bóng","Xe trước có dấu hiệu trượt hoặc phanh","Giảm ga từ sớm, tránh phanh gấp và giữ khoảng cách dài hơn"],
+      [29,"Đường nhiều ổ gà","Mặt đường xấu, lồi lõm","Xe phía trước giảm tốc hoặc né","Hạ tốc độ và đi thẳng ổn định, tránh đánh lái gấp"],
+      [30,"Bò đứng giữa đường","Khu vực nông thôn ít rào chắn","Động vật đứng trên phần đường","Giảm tốc sâu, bấm còi nhẹ nếu cần để cảnh báo"],
+      [31,"Bò di chuyển qua đường","Có đàn vật nuôi gần đường","Con vật bắt đầu băng qua","Dừng hoặc đi rất chậm, không tăng tốc ép qua"],
+      [32,"Trẻ em sang đường","Gần trường học, khu dân cư","Trẻ bước xuống đường không quan sát","Giảm tốc sớm, luôn sẵn sàng dừng và nhường đường"],
+      [33,"Trẻ em chơi gần đường","Có trẻ chơi ở lề đường","Trẻ chạy bất ngờ ra","Đi rất chậm, giữ chân phanh để xử lý kịp"],
+      [34,"Xe khách vượt","Xe khách phía sau tăng tốc","Xe khách lấn làn để vượt","Giảm tốc nhẹ, giữ ổn định để họ vượt an toàn"],
+      [35,"Xe khách tránh xe khác","Xe khách phía trước di chuyển bất thường","Xe khách đánh lái sang làn khác","Giảm tốc và tăng khoảng cách để tránh bị ép"],
+      [36,"Xe máy từ ngõ đi ra","Có nhiều ngõ nhỏ","Xe máy lao ra nhanh","Quan sát hai bên liên tục và giảm tốc từ trước"],
+      [37,"Xe đạp từ ngõ đi ra","Khu dân cư đông","Xe đạp đi ra thiếu quan sát","Giảm tốc sâu vì xe đạp khó kiểm soát"],
+      [38,"Xe máy lách qua xe lớn","Có xe tải che khuất","Xe máy bất ngờ chui ra","Không đi sát xe lớn, giữ khoảng cách và giảm tốc"],
+      [39,"Xe tải sang đường","Giao lộ rộng","Xe tải băng ngang","Giảm tốc và ưu tiên nhường vì xe lớn khó dừng"],
+      [40,"Xe máy xuất hiện sau xe tải","Xe tải che khuất tầm nhìn","Xe máy bất ngờ đi ra phía trước","Rà phanh trước khi vượt xe tải, giữ khoảng cách an toàn"],
+      [41,"Xe con rẽ trái nhanh","Giao lộ phía trước, xe có xu hướng tăng tốc","Xe con đánh lái rẽ trái với tốc độ cao","Giảm tốc, giữ khoảng cách an toàn và quan sát hướng di chuyển của xe"],
+      [42,"Xe máy rẽ trái","Có phương tiện phía trước bật tín hiệu rẽ","Xe máy bắt đầu chuyển hướng sang trái","Giảm tốc, giữ khoảng cách an toàn và theo dõi hướng rẽ"],
+      [43,"Xe tải tránh thi công","Khu vực có biển báo công trường","Xe tải chuyển hướng tránh vật cản","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [44,"Xe con vượt ẩu","Đường hẹp, xe phía trước tăng tốc","Xe con lấn sang làn ngược chiều để vượt","Giảm tốc, giữ khoảng cách an toàn và giữ đúng phần đường"],
+      [45,"Xe tải vượt","Xe tải phía sau có dấu hiệu tăng tốc","Xe tải lấn làn để vượt","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [46,"Xe con xin vượt","Xe phía sau bật tín hiệu xin vượt","Xe tiến sát phía sau","Giảm tốc, giữ khoảng cách an toàn và quan sát gương"],
+      [47,"Xe cứu thương","Nghe thấy tín hiệu còi ưu tiên","Xe cứu thương tiến đến gần","Giảm tốc, bật tín hiệu cảnh báo và nhường đường theo quy định"],
+      [48,"Xe chuyển làn","Xe phía trước đi sát vạch kẻ đường","Xe chuyển sang làn của bạn","Giảm tốc, giữ khoảng cách an toàn"],
+      [49,"Xe tải chuyển làn","Xe lớn di chuyển gần làn","Xe lấn sang làn của bạn","Giảm tốc, giữ khoảng cách an toàn"],
+      [50,"Xe tải cắt đầu","Xe lớn ở phía trước bên cạnh","Xe đột ngột chuyển hướng cắt ngang đầu xe","Giảm tốc, giữ khoảng cách an toàn"],
+      [51,"Xe đi ngược chiều","Đường hai chiều không có dải phân cách","Xe đối diện lấn sang phần đường của bạn","Giảm tốc, giữ khoảng cách an toàn và đi sát về bên phải"],
+      [52,"Xe lùi trên cao tốc","Xe phía trước di chuyển bất thường","Xe bật đèn lùi và di chuyển ngược","Giảm tốc, giữ khoảng cách an toàn và chỉ dừng xe khi cần thiết"],
+      [53,"Xe ngược chiều bị che khuất","Có xe lớn che khuất tầm nhìn phía trước","Xe đối diện bất ngờ xuất hiện","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [54,"Xe tải nhập làn","Có làn đường nhập","Xe tải di chuyển vào làn chính","Giảm tốc, giữ khoảng cách an toàn"],
+      [55,"Xe tải tránh vật cản","Có vật cản trên đường","Xe tải đánh lái tránh","Giảm tốc, giữ khoảng cách an toàn"],
+      [56,"Xe con xin đường","Xe phía sau áp sát","Có tín hiệu xin đường","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [57,"Đường đang thi công","Có biển báo công trường","Xuất hiện rào chắn hoặc vật cản","Giảm tốc, giữ khoảng cách an toàn và đi đúng hướng dẫn"],
+      [58,"Đường thi công tiếp","Công trường kéo dài","Xe phía trước di chuyển chậm","Giảm tốc, giữ khoảng cách an toàn"],
+      [59,"Xe tải chuyển làn (phía trước)","Xe lớn phía trước","Xe chuyển sang làn khác","Giảm tốc, giữ khoảng cách an toàn"],
+      [60,"Xe 16 chỗ vào làn","Xe lớn ở đường bên","Xe chuyển vào làn của bạn","Giảm tốc, giữ khoảng cách an toàn"],
+      [61,"Xe con nhập làn","Đường nhập làn","Xe đi vào làn chính","Giảm tốc, giữ khoảng cách an toàn"],
+      [62,"Xe đối diện nháy đèn","Xe đối diện có tín hiệu đèn","Nháy đèn liên tục","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [63,"Bò qua đường","Khu vực nông thôn","Bò di chuyển qua đường","Giảm tốc, giữ khoảng cách an toàn"],
+      [64,"Đường đèo núi","Đường quanh co, dốc","Xe đối diện xuất hiện","Giảm tốc, giữ khoảng cách an toàn"],
+      [65,"Đường cong ban đêm","Tầm nhìn hạn chế ban đêm","Không quan sát rõ phía trước","Giảm tốc, giữ khoảng cách an toàn và bật tín hiệu cảnh báo"],
+      [66,"Xe tải làm rơi vật","Xe tải chở hàng","Vật rơi xuống đường","Giảm tốc, giữ khoảng cách an toàn"],
+      [67,"Dê đứng ven đường","Khu vực nông thôn ven đồi","Dê có thể lao ra","Giảm tốc, giữ khoảng cách an toàn"],
+      [68,"Sương mù dày","Tầm nhìn bị hạn chế do sương mù","Quan sát khó khăn","Giảm tốc, giữ khoảng cách an toàn và bật tín hiệu cảnh báo"],
+      [69,"Xe chạy nhanh trong đường cong","Đường cong nguy hiểm","Xe đối diện lao nhanh","Giảm tốc, giữ khoảng cách an toàn"],
+      [70,"Đường cong ban ngày","Có biển cảnh báo đường cong","Tầm nhìn bị khuất","Giảm tốc, giữ khoảng cách an toàn"],
+      [71,"Đường cong liên tiếp","Đường uốn lượn liên tiếp","Khó quan sát xa","Giảm tốc, giữ khoảng cách an toàn"],
+      [72,"Sương mù tiếp","Tầm nhìn giảm sâu","Không nhìn rõ phía trước","Giảm tốc, giữ khoảng cách an toàn"],
+      [73,"Đường cong khuất","Có vật che tầm nhìn ở khúc cua","Không thấy phía trước","Giảm tốc, giữ khoảng cách an toàn"],
+      [74,"Xe đạp sang đường (khu dân cư)","Có xe đạp gần đường","Xe đạp đi xuống đường","Giảm tốc, giữ khoảng cách an toàn"],
+      [75,"Trẻ em sang đường (khu dân cư)","Khu dân cư đông trẻ em","Trẻ bước ra lòng đường","Giảm tốc, giữ khoảng cách an toàn và nhường đường cho người đi bộ"],
+      [76,"Trẻ chạy ra đường","Có trẻ gần mép đường","Trẻ chạy ra bất ngờ","Giảm tốc, giữ khoảng cách an toàn"],
+      [77,"Xe con sang đường","Giao cắt phía trước","Xe băng ngang","Giảm tốc, giữ khoảng cách an toàn"],
+      [78,"Xe máy vượt đèn","Giao lộ có đèn tín hiệu","Xe vượt đèn tín hiệu","Giảm tốc, giữ khoảng cách an toàn"],
+      [79,"Xe máy từ nhánh ra","Có ngõ nhỏ bên đường","Xe đi ra đường chính","Giảm tốc, giữ khoảng cách an toàn"],
+      [80,"Đường ổ gà","Mặt đường xấu nhiều ổ gà","Xe phía trước né tránh","Giảm tốc, giữ khoảng cách an toàn"],
+      [81,"Xe phía trước giảm tốc bất thường","Xe chạy không ổn định, có xu hướng chậm lại","Đèn phanh bật liên tục","Giảm tốc, giữ khoảng cách an toàn và quan sát tình huống phía trước"],
+      [82,"Xe phía trước dừng đột ngột","Khoảng cách giữa các xe bị thu hẹp","Xe phía trước dừng lại","Giảm tốc kịp thời, giữ khoảng cách an toàn để tránh va chạm"],
+      [83,"Xe phía trước bật tín hiệu rẽ phải","Xe đi sát lề phải","Xe bật xi nhan phải và giảm tốc","Giảm tốc, giữ khoảng cách an toàn và quan sát hướng rẽ"],
+      [84,"Xe phía trước bật tín hiệu rẽ trái","Xe có xu hướng dịch sang trái","Xe bật xi nhan trái","Giảm tốc, giữ khoảng cách an toàn"],
+      [85,"Xe phía trước quay đầu","Xe giảm tốc gần điểm quay đầu","Xe đánh lái quay đầu","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [86,"Xe taxi dừng đón khách","Xe taxi chạy chậm gần lề đường","Xe dừng lại đột ngột","Giảm tốc, giữ khoảng cách an toàn và quan sát người lên xuống"],
+      [87,"Xe công nghệ dừng đột ngột","Xe di chuyển không ổn định","Xe dừng để đón trả khách","Giảm tốc, giữ khoảng cách an toàn"],
+      [88,"Xe phía trước chuyển hướng liên tục","Xe không giữ làn ổn định","Xe đánh lái nhiều lần","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [89,"Xe phía trước có dấu hiệu hỏng","Xe chạy chậm bất thường","Xe bật tín hiệu cảnh báo","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [90,"Xe phía trước chở hàng cồng kềnh","Hàng hóa vượt quá kích thước","Hàng rung lắc","Giảm tốc, giữ khoảng cách an toàn"],
+      [91,"Xe tải đổ dốc","Đường dốc dài","Xe tăng tốc nhanh","Giảm tốc, giữ khoảng cách an toàn"],
+      [92,"Xe container quay đầu","Xe lớn ở khu vực quay đầu","Xe bắt đầu xoay đầu xe","Giảm tốc, giữ khoảng cách an toàn"],
+      [93,"Xe phía trước phanh liên tục","Xe chạy không đều","Đèn phanh bật nhiều lần","Giảm tốc, giữ khoảng cách an toàn"],
+      [94,"Xe phía trước tránh ổ gà","Đường xấu","Xe đánh lái tránh","Giảm tốc, giữ khoảng cách an toàn"],
+      [95,"Xe phía trước bị che khuất","Có xe lớn chắn tầm nhìn","Không thấy rõ phía trước","Giảm tốc, giữ khoảng cách an toàn và quan sát"],
+      [96,"Xe phía trước đi chậm","Tốc độ thấp bất thường","Xe giữ tốc độ thấp","Giảm tốc phù hợp, giữ khoảng cách an toàn"],
+      [97,"Xe phía trước dừng tại vạch","Giao lộ có đèn tín hiệu","Xe dừng đúng vạch","Giảm tốc và dừng xe theo đúng quy định"],
+      [98,"Xe phía trước vượt đèn vàng","Gần đèn tín hiệu","Xe tăng tốc vượt","Giảm tốc, giữ khoảng cách an toàn"],
+      [99,"Xe phía trước chuyển làn không tín hiệu","Xe đi sát vạch","Xe chuyển làn đột ngột","Giảm tốc, giữ khoảng cách an toàn"],
+      [100,"Xe phía trước lấn làn","Xe đi sát vạch phân làn","Xe lấn sang làn khác","Giảm tốc, giữ khoảng cách an toàn"],
+      [101,"Xe phía trước chở vật liệu rơi","Xe chở hàng rời, không che chắn kín","Vật liệu rơi xuống đường","Giảm tốc, giữ khoảng cách an toàn"],
+      [102,"Xe phía trước quay đầu sai","Không đúng nơi quay đầu","Xe quay đầu đột ngột","Giảm tốc, giữ khoảng cách an toàn"],
+      [103,"Xe phía trước dừng giữa đường","Xe không tấp vào lề","Xe dừng đột ngột","Giảm tốc, giữ khoảng cách an toàn"],
+      [104,"Xe phía trước có người xuống xe","Xe dừng sát lề, có hành khách","Cửa mở, người bước xuống","Giảm tốc, giữ khoảng cách an toàn"],
+      [105,"Xe phía trước có trẻ em","Có ghế trẻ em hoặc hành khách nhỏ","Trẻ có thể xuống xe","Giảm tốc, giữ khoảng cách an toàn"],
+      [106,"Xe phía trước rẽ vào ngõ","Có ngõ nhỏ bên đường","Xe giảm tốc và rẽ","Giảm tốc, giữ khoảng cách an toàn"],
+      [107,"Xe phía trước tránh người đi bộ","Có người gần đường","Xe phía trước phanh","Giảm tốc, giữ khoảng cách an toàn và nhường đường cho người đi bộ"],
+      [108,"Xe phía trước tránh xe khác","Giao thông đông","Xe đánh lái tránh","Giảm tốc, giữ khoảng cách an toàn"],
+      [109,"Xe phía trước bị ùn tắc","Xe đông dần","Xe dừng hàng loạt","Giảm tốc, giữ khoảng cách an toàn"],
+      [110,"Xe phía trước đi vào đường hẹp","Đường nhỏ lại","Xe giảm tốc","Giảm tốc, giữ khoảng cách an toàn"],
+      [111,"Xe phía trước qua cầu hẹp","Cầu nhỏ","Xe đi chậm","Giảm tốc, giữ khoảng cách an toàn"],
+      [112,"Xe phía trước qua đường trơn","Mặt đường ướt","Xe giảm tốc","Giảm tốc, giữ khoảng cách an toàn"],
+      [113,"Xe phía trước vào khúc cua","Đường cong phía trước","Xe đánh lái vào cua","Giảm tốc, giữ khoảng cách an toàn"],
+      [114,"Xe phía trước bị che khuất bởi sương","Tầm nhìn hạn chế do sương","Không thấy rõ","Giảm tốc, giữ khoảng cách an toàn và bật tín hiệu cảnh báo"],
+      [115,"Xe phía trước đi ban đêm","Ánh sáng yếu","Tầm nhìn kém","Giảm tốc, giữ khoảng cách an toàn"],
+      [116,"Xe phía trước bật đèn pha","Bị chói mắt do đèn đối diện","Ánh sáng mạnh","Giảm tốc, giữ khoảng cách an toàn"],
+      [117,"Xe phía trước đi chậm bất thường","Không rõ nguyên nhân","Xe giảm tốc","Giảm tốc, giữ khoảng cách an toàn"],
+      [118,"Xe phía trước tránh chướng ngại vật","Có vật trên đường","Xe đánh lái","Giảm tốc, giữ khoảng cách an toàn"],
+      [119,"Xe phía trước vào khu dân cư","Có biển báo khu dân cư","Xe giảm tốc","Giảm tốc, giữ khoảng cách an toàn"],
+      [120,"Xe phía trước qua trường học","Có biển cảnh báo trường học","Có học sinh","Giảm tốc, giữ khoảng cách an toàn và nhường đường cho người đi bộ"]
+    ];
+
+    const SITUATIONS = RAW_DATA.map(([id, name, indirect, direct, action]) => ({
+      id, name, indirect, direct, action,
+      day: id <= 40 ? 1 : (id <= 80 ? 2 : 3)
+    }));
+
+    const STORAGE_KEY = 'onthi_120_bxd_progress_v2';
+    const THEME_KEY = 'onthi_120_bxd_theme';
+
+    let progress = loadProgress();
+    let fcFiltered = [...SITUATIONS];
+    let fcIndex = 0;
+    let fcReveal = { title: true, indirect: false, direct: false, action: false };
+    let quizQuestions = [], quizIndex = 0, quizCorrect = 0, quizWrong = 0, quizWrongItems = [], quizAnswered = false;
+    let examItems = [];
+
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      updateStatsUI();
+    }
+
+    // Theme
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    // Stats
+    function updateStatsUI() {
+      let mastered = 0, review = 0;
+      const dayMastered = { 1: 0, 2: 0, 3: 0 };
+      SITUATIONS.forEach(s => {
+        if (progress[s.id] === 'mastered') { mastered++; dayMastered[s.day]++; }
+        else if (progress[s.id] === 'review') { review++; }
+      });
+      const pct = Math.round((mastered / 120) * 100);
+      const circ = 213.6;
+
+      document.getElementById('hdrMastered').textContent = mastered;
+      document.getElementById('hdrReview').textContent = review;
+      document.getElementById('statMastered').textContent = mastered;
+      document.getElementById('statReview').textContent = review;
+      document.getElementById('statRemaining').textContent = Math.max(0, 120 - mastered);
+      document.getElementById('overallPercent').textContent = pct + '%';
+      document.getElementById('overallRing').style.strokeDashoffset = circ - (circ * pct / 100);
+      document.getElementById('quickReviewCount').textContent = review;
+
+      [1, 2, 3].forEach(d => {
+        document.getElementById(`day${d}Badge`).textContent = `${dayMastered[d]}/40`;
+        document.getElementById(`day${d}Bar`).style.width = `${Math.round((dayMastered[d] / 40) * 100)}%`;
+      });
+    }
+
+    // Tabs
+    function switchTab(tab) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('tab-active', btn.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'quiz' && quizQuestions.length === 0) startQuiz();
+      if (tab === 'flashcard') applyFcFilters();
+      if (tab === 'exam' && examItems.length === 0) generateExam();
+      if (tab === 'lookup') renderLookup();
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function startDayQuiz(day) {
+      document.getElementById('quizScope').value = String(day);
+      document.getElementById('quizCount').value = '10';
+      document.getElementById('quizMode').value = 'mixed';
+      switchTab('quiz');
+      startQuiz();
+    }
+    function startReviewQuiz() {
+      document.getElementById('quizScope').value = 'review';
+      document.getElementById('quizCount').value = 'all';
+      document.getElementById('quizMode').value = 'mixed';
+      switchTab('quiz');
+      startQuiz();
+    }
+    function startDayStudy(day) {
+      document.getElementById('fcDayFilter').value = String(day);
+      document.getElementById('fcStatusFilter').value = 'all';
+      switchTab('flashcard');
+    }
+
+    // ==================== QUIZ ENGINE ====================
+    const FIELD_LABELS = {
+      name: 'Nhận diện tên tình huống',
+      indirect: 'Dấu hiệu gián tiếp',
+      direct: 'Dấu hiệu trực tiếp',
+      action: 'Phương án xử lý'
+    };
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function pickOptions(correctSit, field) {
+      const correctVal = correctSit[field].trim();
+      const map = new Map();
+      for (const s of SITUATIONS) {
+        if (s.id === correctSit.id) continue;
+        const v = s[field].trim();
+        const k = v.toLowerCase();
+        if (k !== correctVal.toLowerCase() && !map.has(k)) map.set(k, v);
+      }
+      const distractors = shuffle(Array.from(map.values())).slice(0, 3);
+      return shuffle([
+        { text: correctVal, isCorrect: true },
+        ...distractors.map(t => ({ text: t, isCorrect: false }))
+      ]);
+    }
+    function startQuiz() {
+      const scope = document.getElementById('quizScope').value;
+      const countVal = document.getElementById('quizCount').value;
+      const mode = document.getElementById('quizMode').value;
+
+      let pool = SITUATIONS.filter(s => {
+        if (scope === '1' || scope === '2' || scope === '3') return s.day === Number(scope);
+        if (scope === 'review') return progress[s.id] === 'review';
+        return true;
+      });
+      if (pool.length === 0) {
+        document.getElementById('quizEmptyState').classList.remove('hidden');
+        document.getElementById('quizActiveArea').classList.add('hidden');
+        document.getElementById('quizResultArea').classList.add('hidden');
+        return;
+      }
+      pool = shuffle(pool);
+      if (countVal !== 'all') pool = pool.slice(0, Number(countVal));
+
+      const fields = ['name', 'indirect', 'direct', 'action'];
+      quizQuestions = [];
+      pool.forEach(s => {
+        if (mode === 'all4') {
+          fields.forEach((f, i) => quizQuestions.push({ s, field: f, sub: i + 1, pts: 0.25, options: pickOptions(s, f) }));
+        } else if (mode === 'mixed') {
+          const rf = fields[Math.floor(Math.random() * fields.length)];
+          quizQuestions.push({ s, field: rf, sub: null, pts: 1, options: pickOptions(s, rf) });
+        } else {
+          const f = mode === 'title' ? 'name' : mode;
+          quizQuestions.push({ s, field: f, sub: null, pts: 1, options: pickOptions(s, f) });
+        }
+      });
+
+      quizIndex = 0; quizCorrect = 0; quizWrong = 0; quizWrongItems = []; quizAnswered = false;
+      document.getElementById('quizEmptyState').classList.add('hidden');
+      document.getElementById('quizResultArea').classList.add('hidden');
+      document.getElementById('quizActiveArea').classList.remove('hidden');
+      renderQuizQ();
+    }
+    function retryWrongQuiz() {
+      quizQuestions = quizWrongItems.map(q => ({ ...q, options: pickOptions(q.s, q.field) }));
+      quizIndex = 0; quizCorrect = 0; quizWrong = 0; quizWrongItems = []; quizAnswered = false;
+      document.getElementById('quizResultArea').classList.add('hidden');
+      document.getElementById('quizActiveArea').classList.remove('hidden');
+      renderQuizQ();
+    }
+    function updateQuizBookmark(id) {
+      const btn = document.getElementById('quizBookmarkBtn');
+      if (progress[id] === 'review') {
+        btn.textContent = '★ Đã thêm Cần ôn lại';
+        btn.className = 'px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-bold transition';
+      } else {
+        btn.textContent = '☆ Cần ôn lại';
+        btn.className = 'px-3 py-1.5 rounded-full bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-900/40 text-slate-600 dark:text-slate-300 text-xs font-semibold transition';
+      }
+    }
+    function toggleQuizReviewFlag() {
+      const q = quizQuestions[quizIndex];
+      if (!q) return;
+      progress[q.s.id] = progress[q.s.id] === 'review' ? 'mastered' : 'review';
+      saveProgress();
+      updateQuizBookmark(q.s.id);
+    }
+    function renderQuizQ() {
+      const q = quizQuestions[quizIndex];
+      quizAnswered = false;
+      const total = quizQuestions.length;
+      document.getElementById('quizProgressText').textContent = `Câu ${quizIndex + 1} / ${total}`;
+      document.getElementById('quizLiveCorrect').textContent = quizCorrect;
+      document.getElementById('quizLiveWrong').textContent = quizWrong;
+      document.getElementById('quizProgressBar').style.width = `${Math.round((quizIndex / total) * 100)}%`;
+
+      document.getElementById('quizBadgeStt').textContent = `STT ${q.s.id}`;
+      document.getElementById('quizBadgeType').textContent = FIELD_LABELS[q.field];
+      const subBadge = document.getElementById('quizBadgeSub');
+      if (q.sub) { subBadge.textContent = `Ý ${q.sub}/4 (0,25đ)`; subBadge.classList.remove('hidden'); }
+      else subBadge.classList.add('hidden');
+
+      updateQuizBookmark(q.s.id);
+
+      const pLabel = document.getElementById('quizPromptLabel');
+      const pText = document.getElementById('quizPromptText');
+      const pCtx = document.getElementById('quizPromptContext');
+      if (q.field === 'name') {
+        pLabel.textContent = 'Đọc dấu hiệu và chọn đúng TÊN TÌNH HUỐNG:';
+        pText.textContent = 'Đây là tình huống giao thông nào?';
+        pCtx.innerHTML = `<div><strong class="text-amber-600 dark:text-amber-400">Gián tiếp:</strong> ${q.s.indirect}</div><div><strong class="text-rose-600 dark:text-rose-400">Trực tiếp:</strong> ${q.s.direct}</div>`;
+        pCtx.classList.remove('hidden');
+      } else {
+        pLabel.textContent = `Chọn ${FIELD_LABELS[q.field].toUpperCase()} đúng cho tình huống:`;
+        pText.textContent = q.s.name;
+        pCtx.classList.add('hidden');
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('quizOptionsWrap').innerHTML = q.options.map((opt, idx) => `
+        <button type="button" onclick="selectQuizOption(${idx})" data-idx="${idx}"
+          class="quiz-opt w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-blue-400 dark:hover:border-blue-500 transition flex items-start gap-3.5">
+          <span class="opt-badge shrink-0 w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 flex items-center justify-center font-extrabold text-xs">${letters[idx]}</span>
+          <span class="text-sm sm:text-base font-medium leading-snug">${opt.text}</span>
+        </button>
+      `).join('');
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+    }
+    function selectQuizOption(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = quizQuestions[quizIndex];
+      const isOk = q.options[idx].isCorrect;
+      if (isOk) {
+        quizCorrect++;
+      } else {
+        quizWrong++;
+        quizWrongItems.push(q);
+        progress[q.s.id] = 'review';
+        saveProgress();
+        updateQuizBookmark(q.s.id);
+      }
+      document.getElementById('quizLiveCorrect').textContent = quizCorrect;
+      document.getElementById('quizLiveWrong').textContent = quizWrong;
+
+      document.querySelectorAll('.quiz-opt').forEach((btn, i) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-blue-400', 'dark:hover:border-blue-500');
+        const badge = btn.querySelector('.opt-badge');
+        if (q.options[i].isCorrect) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/40');
+          badge.className = 'opt-badge shrink-0 w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-extrabold text-xs';
+          badge.textContent = '✓';
+        } else if (i === idx) {
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/40');
+          badge.className = 'opt-badge shrink-0 w-7 h-7 rounded-lg bg-rose-500 text-white flex items-center justify-center font-extrabold text-xs';
+          badge.textContent = '✕';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      const fb = document.getElementById('quizFeedbackBox');
+      const ft = document.getElementById('quizFeedbackTitle');
+      if (isOk) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-300 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/30 space-y-3 animate-fade-slide';
+        ft.className = 'font-extrabold text-base text-emerald-700 dark:text-emerald-300';
+        ft.textContent = '✅ Chính xác!';
+      } else {
+        fb.className = 'rounded-2xl p-4 sm:p-5 border border-rose-300 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/30 space-y-3 animate-fade-slide';
+        ft.className = 'font-extrabold text-base text-rose-700 dark:text-rose-300';
+        ft.textContent = '❌ Chưa đúng — Đã tự lưu vào "Cần ôn lại"';
+      }
+      document.getElementById('quizDetailTitle').textContent = q.s.name;
+      document.getElementById('quizDetailIndirect').textContent = q.s.indirect;
+      document.getElementById('quizDetailDirect').textContent = q.s.direct;
+      document.getElementById('quizDetailAction').textContent = q.s.action;
+      document.getElementById('quizNextBtn').textContent = quizIndex < quizQuestions.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả →';
+      fb.classList.remove('hidden');
+    }
+    function nextQuizQuestion() {
+      if (quizIndex < quizQuestions.length - 1) { quizIndex++; renderQuizQ(); }
+      else showQuizResults();
+    }
+    function showQuizResults() {
+      document.getElementById('quizActiveArea').classList.add('hidden');
+      document.getElementById('quizResultArea').classList.remove('hidden');
+      const totalPts = quizQuestions.reduce((a, q) => a + q.pts, 0);
+      const earned = quizQuestions.reduce((a, q) => a + (quizWrongItems.includes(q) ? 0 : q.pts), 0);
+      const pct = Math.round((quizCorrect / quizQuestions.length) * 100);
+      document.getElementById('quizResScore').textContent = Number.isInteger(earned) ? earned : earned.toFixed(2);
+      document.getElementById('quizResTotal').textContent = Number.isInteger(totalPts) ? totalPts : totalPts.toFixed(2);
+      document.getElementById('quizResPercent').textContent = `Đúng ${quizCorrect}/${quizQuestions.length} câu (${pct}%)`;
+      document.getElementById('quizResEmoji').textContent = pct >= 80 ? '🏆' : (pct >= 50 ? '👍' : '💪');
+
+      const retryBtn = document.getElementById('quizRetryWrongBtn');
+      const wrap = document.getElementById('quizWrongSummary');
+      if (quizWrongItems.length > 0) {
+        retryBtn.classList.remove('hidden');
+        wrap.innerHTML = `<div class="font-bold text-sm text-rose-600 dark:text-rose-400">Các câu làm sai (${quizWrongItems.length}):</div>
+          <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+            ${quizWrongItems.map(q => `
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm space-y-1">
+                <div class="font-bold">STT ${q.s.id}: ${q.s.name} <span class="text-rose-500">(${FIELD_LABELS[q.field]})</span></div>
+                <div class="text-emerald-700 dark:text-emerald-300"><strong>Đáp án đúng:</strong> ${q.s[q.field]}</div>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        retryBtn.classList.add('hidden');
+        wrap.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-center font-bold text-sm">Xuất sắc! Bạn trả lời đúng 100%!</div>`;
+      }
+    }
+
+    // ==================== FLASHCARD ENGINE ====================
+    document.getElementById('fcDayFilter').addEventListener('change', applyFcFilters);
+    document.getElementById('fcStatusFilter').addEventListener('change', applyFcFilters);
+    document.getElementById('fcHideTitleToggle').addEventListener('change', () => {
+      fcReveal.title = !document.getElementById('fcHideTitleToggle').checked;
+      renderFc();
+    });
+    function applyFcFilters() {
+      const d = document.getElementById('fcDayFilter').value;
+      const st = document.getElementById('fcStatusFilter').value;
+      fcFiltered = SITUATIONS.filter(s => {
+        if (d !== 'all' && s.day !== Number(d)) return false;
+        const p = progress[s.id] || 'unlearned';
+        if (st !== 'all' && p !== st) return false;
+        return true;
+      });
+      fcIndex = 0;
+      resetFcReveal();
+      renderFc();
+    }
+    function resetFcReveal() {
+      fcReveal = { title: !document.getElementById('fcHideTitleToggle').checked, indirect: false, direct: false, action: false };
+    }
+    function renderFc() {
+      document.getElementById('fcCounter').textContent = fcFiltered.length ? `${fcIndex + 1} / ${fcFiltered.length}` : '0 / 0';
+      if (fcFiltered.length === 0) {
+        document.getElementById('fcEmpty').classList.remove('hidden');
+        document.getElementById('fcArea').classList.add('hidden');
+        return;
+      }
+      document.getElementById('fcEmpty').classList.add('hidden');
+      document.getElementById('fcArea').classList.remove('hidden');
+      const s = fcFiltered[fcIndex];
+      document.getElementById('fcSttBadge').textContent = `STT ${s.id} · Ngày ${s.day}`;
+      const sb = document.getElementById('fcStatusBadge');
+      const st = progress[s.id];
+      if (st === 'mastered') { sb.textContent = '✓ Đã thuộc'; sb.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'; }
+      else if (st === 'review') { sb.textContent = '★ Cần ôn lại'; sb.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'; }
+      else { sb.textContent = 'Chưa học'; sb.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'; }
+
+      document.getElementById('fcPartTitle').textContent = fcReveal.title ? s.name : 'Nhấn để hiện tên tình huống…';
+      document.getElementById('fcPartIndirect').textContent = fcReveal.indirect ? s.indirect : 'Nhấn để hiện dấu hiệu gián tiếp…';
+      document.getElementById('fcPartDirect').textContent = fcReveal.direct ? s.direct : 'Nhấn để hiện dấu hiệu trực tiếp…';
+      document.getElementById('fcPartAction').textContent = fcReveal.action ? s.action : 'Nhấn để hiện phương án xử lý…';
+    }
+    function toggleFcPart(k) { fcReveal[k] = !fcReveal[k]; renderFc(); }
+    function revealAllParts() { fcReveal = { title: true, indirect: true, direct: true, action: true }; renderFc(); }
+    function prevCard() { if (!fcFiltered.length) return; fcIndex = (fcIndex - 1 + fcFiltered.length) % fcFiltered.length; resetFcReveal(); renderFc(); }
+    function nextCard() { if (!fcFiltered.length) return; fcIndex = (fcIndex + 1) % fcFiltered.length; resetFcReveal(); renderFc(); }
+    function markCard(status) {
+      if (!fcFiltered.length) return;
+      progress[fcFiltered[fcIndex].id] = status;
+      saveProgress();
+      renderFc();
+    }
+
+    // ==================== EXAM 10 Qs ====================
+    function generateExam() {
+      examItems = shuffle(SITUATIONS).slice(0, 10).map(s => ({ s, showAns: false, ticks: [false, false, false, false] }));
+      renderExam();
+    }
+    function renderExam() {
+      const total = examItems.reduce((sum, item) => sum + item.ticks.filter(Boolean).length * 0.25, 0);
+      document.getElementById('examTotalScore').textContent = total.toFixed(2);
+      document.getElementById('examList').innerHTML = examItems.map((item, idx) => `
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/90 dark:border-slate-800 card-elevated space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-extrabold">Câu ${idx + 1}</span>
+              <span class="text-xs font-bold text-slate-500">STT ${item.s.id}</span>
+            </div>
+            <button type="button" onclick="toggleExamAns(${idx})" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 text-xs font-bold text-blue-600 dark:text-blue-400 transition">
+              ${item.showAns ? 'Ẩn đáp án' : 'Xem đáp án'}
+            </button>
+          </div>
+          <div class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">${item.s.name}</div>
+          ${item.showAns ? `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm space-y-1.5 border border-slate-200/70 dark:border-slate-700 animate-fade-slide">
+              <div><strong class="text-amber-600 dark:text-amber-400">Gián tiếp:</strong> ${item.s.indirect}</div>
+              <div><strong class="text-rose-600 dark:text-rose-400">Trực tiếp:</strong> ${item.s.direct}</div>
+              <div><strong class="text-emerald-600 dark:text-emerald-400">Xử lý:</strong> ${item.s.action}</div>
+            </div>
+          ` : ''}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            ${['Tên (0,25)', 'Gián tiếp (0,25)', 'Trực tiếp (0,25)', 'Xử lý (0,25)'].map((lbl, ti) => `
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs font-semibold transition ${item.ticks[ti] ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40'}">
+                <input type="checkbox" ${item.ticks[ti] ? 'checked' : ''} onchange="toggleExamTick(${idx}, ${ti})" class="accent-emerald-600 w-4 h-4">
+                ${lbl}
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+    function toggleExamAns(i) { examItems[i].showAns = !examItems[i].showAns; renderExam(); }
+    function toggleExamTick(i, ti) { examItems[i].ticks[ti] = !examItems[i].ticks[ti]; renderExam(); }
+
+    // ==================== LOOKUP ====================
+    document.getElementById('lookupSearch').addEventListener('input', renderLookup);
+    document.getElementById('lookupDay').addEventListener('change', renderLookup);
+    function renderLookup() {
+      const q = document.getElementById('lookupSearch').value.trim().toLowerCase();
+      const d = document.getElementById('lookupDay').value;
+      const list = SITUATIONS.filter(s => {
+        if (d !== 'all' && s.day !== Number(d)) return false;
+        if (!q) return true;
+        return String(s.id) === q || s.name.toLowerCase().includes(q) || s.indirect.toLowerCase().includes(q) || s.direct.toLowerCase().includes(q) || s.action.toLowerCase().includes(q);
+      });
+      document.getElementById('lookupResults').innerHTML = list.map(s => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800 card-elevated space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-extrabold">STT ${s.id}</span>
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">${s.name}</h4>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400">Ngày ${s.day}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs sm:text-sm pt-1">
+            <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20"><strong class="text-amber-700 dark:text-amber-400 block text-[11px] uppercase">Gián tiếp</strong>${s.indirect}</div>
+            <div class="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/20"><strong class="text-rose-700 dark:text-rose-400 block text-[11px] uppercase">Trực tiếp</strong>${s.direct}</div>
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20"><strong class="text-emerald-700 dark:text-emerald-400 block text-[11px] uppercase">Xử lý</strong>${s.action}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Reset modal
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmReset() { progress = {}; saveProgress(); closeResetModal(); applyFcFilters(); }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (!document.getElementById('tab-quiz').classList.contains('hidden') && !document.getElementById('quizActiveArea').classList.contains('hidden')) {
+        const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
+        if (!quizAnswered && e.key in map) selectQuizOption(map[e.key]);
+        else if (quizAnswered && e.key === 'Enter') { e.preventDefault(); nextQuizQuestion(); }
+      }
+      if (!document.getElementById('tab-flashcard').classList.contains('hidden')) {
+        if (e.key === 'ArrowRight') nextCard();
+        if (e.key === 'ArrowLeft') prevCard();
+        if (e.key === ' ') { e.preventDefault(); revealAllParts(); }
+      }
+    });
+
+    // Init
+    initTheme();
+    updateStatsUI();
+  </script>
 </body>
 </html>
